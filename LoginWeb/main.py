@@ -1,0 +1,273 @@
+import time
+import re
+import requests
+import random
+from CodeVaild import Vaild
+import numpy as np
+import cv2
+from lxml import etree
+import json
+from ToMysql import Mslq
+import threading
+
+session = requests.session()
+session.headers = {
+    "Origin": "https://www.muniao.com",
+    'Referer': 'https://www.muniao.com/',
+    'User-Agent': 'Mozilla/5.0(WindowsNT10.0;Win64;x64)AppleWebKit/537.36(KHTML,likeGecko)Chrome/101.0.4951.64Safari/537.36',
+}
+Prev = Vaild()
+pattern = r'\d+(?:\.\d+)?'
+
+list_city = ['beijing', 'shanghai', 'qinhuangdao', 'qingdao', 'chengdu', 'hangzhou', 'dalian', 'chongqing',
+             'guangzhou', 'nanjing', 'xian', 'sanya', 'shenzhen', 'weihai', 'wuhan', 'yantai', 'suzhou',
+             'tianjin', 'changsha', 'xiamen'
+             ]
+
+list_city1 = ['yinchuan', 'shizuishan', 'wuzhong', 'guyuan', 'zhongwei', 'wulumuqi', 'kelamayi', 'lasa', 'huhehaote',
+              'baotou', 'wuhai', 'chifeng', 'tongliao', 'eerduosi', 'hulunbeier', 'bayannaoer', 'wulanchabu', 'nanning',
+              'liuzhou', 'guilin', 'wuzhou', 'beihai', 'chongzuo', 'laibin', 'hezhou', 'yulin', 'baise', 'hechi', 'qinzhou',
+              'fangchenggang', 'guigang', 'haerbin', 'daqing', 'qiqihaer', 'jiamusi', 'jixi', 'hegang', 'shuangyashan',
+              'mudanjiang', 'yichun', 'qitaihe', 'heihe', 'suihua', 'changchun', 'jilin', 'siping', 'liaoyuan', 'tonghua',
+              'baishan', 'songyuan', 'baicheng', 'shenyang', 'anshan', 'fushun', 'benxi', 'dandong', 'jinzhou', 'yingkou',
+              'fuxin', 'liaoyang', 'panjin', 'tieling', 'chaoyang', 'huludao', 'shijiazhuang', 'tangshan', 'handan',
+              'qinghuangdao', 'baoding', 'zhangjiakou', 'chengde', 'langfang', 'cangzhou', 'hengshui', 'xingtai', 'jinan',
+              'zibo', 'zaozhuang', 'dongying', 'weifang', 'jining', 'taian', 'rizhao', 'laiwu', 'linyi', 'dezhou', 'liaocheng',
+              'heze', 'binzhou', 'zhenjiang', 'changzhou', 'wuxi', 'xuzhou', 'lianyungang', 'huaian', 'yancheng', 'yangzhou',
+              'taizhou', 'nantong', 'suqian', 'hefei', 'bengbu', 'wuhu', 'huainan', 'bozhou', 'fuyang', 'huaibei', 'chuzhou',
+              'anqing', 'chaohu', 'maanshan', 'xuancheng', 'huangshan', 'chizhou', 'tongling', 'jiaxing', 'huzhou', 'ningbo',
+              'jinhua', 'wenzhou', 'lishui', 'shaoxing', 'quzhou', 'zhoushan', 'fuzhou', 'quanzhou', 'sanming', 'nanping',
+              'zhangzhou', 'putian', 'ningde', 'longyan', 'shantou', 'huizhou', 'zhuhai', 'jieyang', 'foshan', 'heyuan',
+              'yangjiang', 'maoming', 'zhanjiang', 'meizhou', 'zhaoqing', 'shaoguan', 'chaozhou', 'dongguan', 'zhongshan',
+              'qingyuan', 'jiangmen', 'shanwei', 'yunfu', 'haikou', 'kunming', 'qujing', 'yuxi', 'baoshan', 'zhaotong',
+              'lijiang', 'puer', 'lincang', 'guiyang', 'liupanshui', 'zunyi', 'anshun', 'mianyang', 'deyang', 'guangyuan',
+              'zigong', 'panzhihua', 'leshan', 'nanchong', 'neijiang', 'suining', 'guangan', 'luzhou', 'dazhou', 'meishan',
+              'yibin', 'yaan', 'ziyang', 'zhuzhou', 'xiangtan', 'hengyang', 'yueyang', 'chenzhou', 'yongzhou', 'shaoyang',
+              'huaihua', 'changde', 'yiyang', 'zhangjiajie', 'loudi', 'xiangfan', 'yichang', 'huangshi', 'ezhou', 'suizhou',
+              'jingzhou', 'jingmen', 'shiyan', 'xiaogan', 'huanggang', 'xianning', 'zhengzhou', 'luoyang', 'kaifeng', 'luohe',
+              'anyang', 'xinxiang', 'zhoukou', 'sanmenxia', 'jiaozuo', 'pingdingshan', 'xinyang', 'nanyang', 'hebi', 'puyang',
+              'xuchang', 'shangqiu', 'zhumadian', 'taiyuan', 'datong', 'xinzhou', 'yangquan', 'changzhi', 'jincheng', 'shuozhou',
+              'jinzhong', 'yuncheng', 'linfen', 'lvliang', 'xianyang', 'tongchuan', 'yanan', 'baoji', 'weinan', 'hanzhoung',
+              'ankang', 'shangluo', 'lanzhou', 'tianshui', 'pingliang', 'jiuquan', 'jiayuguan', 'jinchang', 'baiyiin', 'wuwei',
+              'zhangye', 'qingyang', 'dingxi', 'longnan', 'xining', 'nanchang', 'jiujiang', 'ganzhou', 'jian', 'yingtan',
+              'shangrao', 'pingxiang', 'jingdezhen', 'xinyu']
+
+list_thread_index = [[0, 4], [4, 8], [8, 12], [12, 16], [16, 20]]
+
+xxx = int(len(list_city1) / 5)
+citys_split = [[0, xxx], [xxx, 2 * xxx], [2 * xxx, 3 * xxx], [3 * xxx, 4 * xxx], [4 * xxx, len(list_city1)]]
+
+msql = Mslq()
+
+
+def CheckLogin(code):
+    url = 'https://www.muniao.com/Login/CheckLogin'
+    data = {
+        'Account': '17376372303',
+        'ValidCode': code,
+        'Password': 'lg123456',
+    }
+    resp = session.post(url, data=data)
+    try:
+        resp_j = json.loads(resp.json())
+        state = resp_j['state']
+        print(resp_j)
+        if state != 1:
+            time.sleep(8)
+            CheckLogin(VaildCode())
+    except:
+        print(resp.text)
+
+
+def VaildCode():
+    random_time = random.random()
+    url = f'https://www.muniao.com/Login/SDKEUD_VerifyCode?id={random_time}'
+    resp = session.get(url)
+    # 确保请求成功
+    if resp.status_code == 200:
+        image_array = np.asarray(bytearray(resp.content), dtype="uint8")
+        image = cv2.imdecode(image_array, cv2.IMREAD_GRAYSCALE)
+        oriImage, codeList = Prev.test(image)
+        print(codeList)
+        cv2.imshow('test', oriImage)
+        cv2.waitKey(2000)
+        return ''.join(codeList)
+    else:
+        print(f"请求失败，状态码：{resp.status_code}")
+        return None
+
+
+def getTotalPage(city):
+    url = f'https://www.muniao.com/{city}/?tn=mn19091015'
+    resp = session.get(url)
+    Html = etree.HTML(resp.text)
+    try:
+        totalpage = Html.xpath('//div[@class="s_mn_page_bar"]/a[last()]/@title')[0]
+        return int(totalpage)
+    except IndexError:
+        print(resp.text)
+        print('页数获取失败')
+        return 0
+
+
+def CityRoomList(city, page):
+    url = f'https://www.muniao.com/{city}/null-0-0-0-0-0-0-0-{page}.html?tn=mn19091015'
+    resp = session.get(url)
+    Html = etree.HTML(resp.text)
+    data_ids = Html.xpath('//*[@id="Lmain_con"]//li/@data-id')
+    data_titles = Html.xpath('//*[@id="Lmain_con"]//li/@data-title')
+    return data_ids, data_titles
+
+
+def RoomDetailData(city, id_, title_):
+    url = f'https://www.muniao.com/room/{id_}.html'
+    resp = session.get(url)
+    Html = etree.HTML(resp.text)
+    roomTypes = Html.xpath('//*[@id="fjxx"]//li/div/span/text()')
+    roomTypes[4] = re.findall(pattern, roomTypes[4])[0]
+    roomTypes[5] = re.findall(pattern, roomTypes[5])[0]
+    roomTypes[6] = re.findall(pattern, roomTypes[6])[0]
+    roomTypes[7] = re.findall(pattern, roomTypes[7])[0]
+    roomTypes_data = roomTypes[0:8]
+    roomTypes_orders = roomTypes[8:]
+    room_maintt = Html.xpath('//*[@id="ptss"]/li/span[2]/text()')
+    room_evaluate = Html.xpath('//*[@class="room_evaluate"]/li/div[2]/div[2]/text()')
+    room_near = Html.xpath('//*[@id="room_near"]/div[2]/text()')
+    surrounding_facilities = room_near[0]
+    bus_line = room_near[1]
+    room_position = Html.xpath('//*[@class="room-mapPosition"]/div[2]/span[1]/text()')
+    room_comments_num = re.findall(pattern, Html.xpath('//*[@id="room_eva"]/div[1]/span/text()')[0])[0]
+    room_master_comment_num = re.findall(pattern, Html.xpath('//*[@id="room_eva"]/div[1]/text()')[0])[0]
+    room_master_info_url = Html.xpath('//*[@class="room_Rfdimg w_fLeft"]/a/@href')[0]
+    room_master_info_name = Html.xpath('//*[@class="room_Rfdimg w_fLeft"]/a/@title')[0]
+    price = Html.xpath('//div[@class="room_price"]/span[1]/text()')[0]
+    try:
+        good_rat = \
+        re.findall(pattern, Html.xpath('//div[@class="room_Escorebox"]/div[@class="room_Egood"]/div/text()')[0])[0]
+        socres = Html.xpath('//div[@class="room_Escorebox"]/ul[@class="room_Escoremid"]//li/div[3]/@data-score')
+        total_score = \
+        re.findall(pattern, Html.xpath('//div[@class="room_Escorebox"]/div[@class="room_Escoreright"]/div/text()')[0])[
+            0]
+    except IndexError:
+        good_rat = '-1'
+        socres = ['-1', '-1', '-1', '-1']
+        total_score = '-1'
+    data = [id_, city, title_, room_position, url, price, good_rat, total_score] + socres + roomTypes_data
+    data.append(surrounding_facilities)
+    data.append(bus_line)
+    data.append(room_comments_num)
+    data.append(room_master_info_url)
+    data.append(room_master_info_name)
+    data.append(room_master_comment_num)
+    data.append(json.dumps(roomTypes_orders))
+    data.append(json.dumps(room_maintt))
+    data.append(json.dumps(room_evaluate))
+    return data
+
+
+def FangDongDetail(url):
+    master_id = url.split('/')[-2]
+    resp = session.get(url)
+    Html = etree.HTML(resp.text)
+    try:
+        name = Html.xpath('//div[@class="w_landlord_leftp"]/div[@class="w_landlord_name"]/div[1]/text()')[0]
+        good_ration = \
+        Html.xpath('//div[@class="w_landlord_leftp"]/div[@class="w_landlord_percent"]/div[1]/span/text()')[0]
+        good_ration = good_ration[:good_ration.index('%')]
+        reply_ration = \
+        Html.xpath('//div[@class="w_landlord_leftp"]/div[@class="w_landlord_percent"]/div[2]/span/text()')[0]
+        reply_ration = reply_ration[:reply_ration.index('%')]
+        reciveOrder_ration = \
+        Html.xpath('//div[@class="w_landlord_leftp"]/div[@class="w_landlord_percent"]/div[3]/span/text()')[0]
+        reciveOrder_ration = reciveOrder_ration[:reciveOrder_ration.index('%')]
+        hids = []
+        hids_length = len(Html.xpath('//*[@id="panes"]/div[1]/*'))
+        for i in range(hids_length):
+            hids.append(Html.xpath(f'//*[@id="panes"]/div[1]/div[{i + 1}]/@data-id')[0])
+    except IndexError:
+        name = None
+        good_ration = None
+        reply_ration = None
+        reciveOrder_ration = None
+        hids = []
+
+    data = [master_id, name, good_ration, reply_ration, reciveOrder_ration, json.dumps(hids)]
+    return data
+
+
+def start_page(citys):
+    sql_citys = 'select cname from homestay group by cname'
+    search_conn = msql.connect()
+    exisit_citys = msql.search(search_conn, sql_citys)
+    list_exisit_citys = []
+    for i in exisit_citys:
+        list_exisit_citys.append(i[0])
+    final_list = [i for i in citys if i not in list_exisit_citys]
+
+    conns = []
+    for i in range(len(citys_split)):
+        conns.append(msql.connect())
+
+    def start(idx, conn):
+        sql = "INSERT INTO homestay (hid,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment) VALUES" \
+              " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        for j in final_list[idx[0]:idx[1]]:
+            totalpage = getTotalPage(j)
+            for k in range(totalpage):
+                data_ids, data_titles = CityRoomList(j, k + 1)
+                print(
+                    f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is crwaling,\tDetailList: {len(data_ids)}")
+                for i in range(len(data_ids)):
+                    data = RoomDetailData(j, data_ids[i], data_titles[i])
+                    msql.write(conn, data, sql)
+                    print(f"Data: {data_titles[i]} over,\tNum: {i + 1}")
+                    time.sleep(random.uniform(1, 3))
+
+    tasks = []
+    for i in range(len(citys_split)):
+        tasks.append(threading.Thread(target=start, args=(citys_split[i], conns[i])))
+    for i in tasks:
+        i.start()
+    for i in tasks:
+        i.join()
+
+
+
+
+def start_master():
+    conn = msql.connect()
+    sql = "insert into room_master (master_id, name, good_ration, reply_ration, reciveOrder_ration, hids) VALUES (%s, %s, %s, %s, %s, %s)"
+    urls = msql.search(conn,
+                 "select room_master_info_url from homestay group by room_master_info_url")
+    length = len(urls)
+    xx = int(length/5)
+    urls_split = [[0, xx], [xx, 2*xx], [2*xx, 3*xx], [3*xx, 4*xx], [4*xx, length]]
+    conns = []
+    for i in range(5):
+        conns.append(msql.connect())
+
+    def start(conn_, idx):
+        for ii in range(idx[0], idx[1]):
+            data = FangDongDetail(urls[ii][0])
+            msql.write(conn_, data, sql)
+            print(f"Over: [{ii + 1}/{length}]...")
+            time.sleep(0.3)
+
+    tasks = []
+    for i in range(5):
+        tasks.append(threading.Thread(target=start, args=(conns[i], urls_split[i])))
+    for i in tasks:
+        i.start()
+    for i in tasks:
+        i.join()
+
+
+
+if __name__ == '__main__':
+    code = VaildCode()
+    CheckLogin(code)
+    start_page(list_city1)
+
+
+
+
