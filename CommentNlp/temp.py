@@ -1,7 +1,32 @@
-s= """```json
-{
-    "results": [["离大海太近了，下楼就到海边了，好多游泳，赶海的人，房子里厨具齐全，到这跟到家一样住的非常好非常满意。房东非常好，很热情。楼下还有停车位，还有很多租车的，饭店商超特别多，很方便。选对了！下次还来😁", 1], ["来威海天天吃海鲜，做的全是美味，房间超大，房东人很好，可以做饭，楼下走几百米就是海鲜市场，价格也不贵，早餐楼下就是很方便。房东帮忙买景区门票又有优惠，真好。下次还来。已经推荐朋友。", 1], ["不错，环境好位置好", 1], ["威海太美了，每年都来这里度假，这次房东推荐了鹅卵石岛，美美美，这个地方打卡美吖，房东家房子收拾的非常干净，来的时候看见保洁在打扫，可以做饭，出小区过马路就是海边。推荐大家住这里很方便。", 1], ["老板热情招待，照顾到我们有小孩子，对孩子也特别有耐心，这次来的匆忙，没有待很长时间，感觉夏天来会更好。另外，附近的稻田太美了，下次来要好好欣赏", 1]]
-}
-```"""
-print()
-print()
+import pandas as pd
+
+with open('./data/label_words.txt', 'r', encoding='utf-8')as f:
+    lines = f.read().split('\n')
+
+data_0 = []
+data_1 = []
+data_2 = []
+
+for i in lines:
+    review_label = i.split('**##')
+    try:
+        review = review_label[0]
+        label = review_label[1]
+        if int(label) == 0:
+            data_0.append(review_label)
+        elif int(label) == 1:
+            data_1.append(review_label)
+        else:
+            data_2.append(review_label)
+    except IndexError:
+        continue
+
+df_0 = pd.DataFrame(data_0, columns=['review', 'label'])
+df_1 = pd.DataFrame(data_1, columns=['review', 'label'])
+df_2 = pd.DataFrame(data_2, columns=['review', 'label'])
+print(df_0.shape)
+print(df_1.shape)
+print(df_2.shape)
+# df_0.to_csv('./data/data_0.csv', index=False, encoding='utf-8')
+# df_1.to_csv('./data/data_1.csv', index=False, encoding='utf-8')
+# df_2.to_csv('./data/data_2.csv', index=False, encoding='utf-8')

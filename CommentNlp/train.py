@@ -68,9 +68,9 @@ def create_dataloaders(train_file, test_file, word2vec_model, batch_size, seq_le
 
 
 class LSTMClassifier(nn.Module):
-    def __init__(self, input_dim, hidden_dim, output_dim, num_layers=2):
+    def __init__(self, input_dim, hidden_dim, output_dim, num_layers=1):
         super(LSTMClassifier, self).__init__()
-        self.lstm = nn.LSTM(input_dim, hidden_dim, num_layers, batch_first=True, dropout=0.2)
+        self.lstm = nn.LSTM(input_dim, hidden_dim, num_layers, batch_first=True)
         self.fc = nn.Linear(hidden_dim, output_dim)
 
     def forward(self, x):
@@ -126,7 +126,7 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate):
                 correct += (predicted == labels).sum().item()
         accuracy = 100 * correct / total
         if accuracy > acc:
-            torch.save(model.state_dict(), f'models/model.pth')
+            torch.save(model.state_dict(), f'models/model_label_3.pth')
         print(f"Test Accuracy: {accuracy:.2f}%")
 
 
@@ -135,18 +135,18 @@ if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(device)
     # 加载 Word2Vec 模型
-    word2vec_model = Word2Vec.load("word2vec_model.bin")
+    word2vec_model = Word2Vec.load("./data1/word2vec_model.bin")
 
     # 创建 DataLoader
     sql_len = 100
     train_loader, test_loader = create_dataloaders(
-        "train_data.csv", "test_data.csv", word2vec_model, batch_size=64, seq_len=sql_len
+        "./data1/train_data.csv", "./data1/test_data.csv", word2vec_model, batch_size=64, seq_len=sql_len
     )
 
     # 定义 LSTM 模型
     input_dim = word2vec_model.vector_size
     hidden_dim = 128
-    output_dim = 2  # 假设是二分类问题
+    output_dim = 3  # 假设是二分类问题
     model = LSTMClassifier(input_dim, hidden_dim, output_dim)
     model.to(device)
     # 训练模型
