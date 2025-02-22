@@ -7,6 +7,9 @@ from torch.utils.data import Dataset, DataLoader
 from gensim.models import Word2Vec
 import random
 import json
+from configs import args
+from lstm import LSTMClassifier
+from bilstm import BiLSTMClassifier
 
 
 
@@ -50,7 +53,8 @@ class TextDataset(Dataset):
             word_vectors = word_vectors[:self.seq_len]
 
         # 转换为张量
-        text_tensor = torch.tensor(word_vectors, dtype=torch.float32)  # 形状: (seq_len, feature_size)
+        word_vectors_np = np.array(word_vectors)
+        text_tensor = torch.tensor(word_vectors_np, dtype=torch.float32)  # 形状: (seq_len, feature_size)
         label_tensor = torch.tensor(label, dtype=torch.long)
 
         return text_tensor, label_tensor
@@ -64,21 +68,6 @@ def create_dataloaders(train_file, test_file, word2vec_model, batch_size, seq_le
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
 
     return train_loader, test_loader
-
-
-
-class LSTMClassifier(nn.Module):
-    def __init__(self, input_dim, hidden_dim, output_dim, num_layers=1):
-        super(LSTMClassifier, self).__init__()
-        self.lstm = nn.LSTM(input_dim, hidden_dim, num_layers, batch_first=True)
-        self.fc = nn.Linear(hidden_dim, output_dim)
-
-    def forward(self, x):
-        # x 的形状: (batch_size, seq_len, input_dim)
-        lstm_out, _ = self.lstm(x)  # lstm_out 的形状: (batch_size, seq_len, hidden_dim)
-        lstm_out = lstm_out[:, -1, :]  # 取最后一个时间步的输出,我们对 LSTM 的输出感兴趣的是 序列的最终状态，而不是整个序列的所有时间步的输出 文本分类：通常只需要最后一个时间步的输出来表示整个句子的语义。
-        out = self.fc(lstm_out)  # 全连接层
-        return out
 
 
 def train_model(train_loader, test_loader, model, epochs, learning_rate):
@@ -126,7 +115,7 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate):
                 correct += (predicted == labels).sum().item()
         accuracy = 100 * correct / total
         if accuracy > acc:
-            torch.save(model.state_dict(), f'models/model_label_3.pth')
+            torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_3.pth')
         print(f"Test Accuracy: {accuracy:.2f}%")
 
 
@@ -135,19 +124,19 @@ if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(device)
     # 加载 Word2Vec 模型
-    word2vec_model = Word2Vec.load("./data1/word2vec_model.bin")
+    word2vec_model = Word2Vec.load(args['w2v_model'])
 
     # 创建 DataLoader
-    sql_len = 100
     train_loader, test_loader = create_dataloaders(
-        "./data1/train_data.csv", "./data1/test_data.csv", word2vec_model, batch_size=64, seq_len=sql_len
+        args['train_data'], args['test_data'], word2vec_model, batch_size=args['batch_size'], seq_len=args['sql_len']
     )
 
     # 定义 LSTM 模型
     input_dim = word2vec_model.vector_size
-    hidden_dim = 128
-    output_dim = 3  # 假设是二分类问题
-    model = LSTMClassifier(input_dim, hidden_dim, output_dim)
+    hidden_dim = args['hidden_dim']
+    output_dim = args['output_dim']  # 假设是二分类问题
+    # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
+    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim)
     model.to(device)
     # 训练模型
-    train_model(train_loader, test_loader, model, epochs=100, learning_rate=0.001)
+    train_model(train_loader, test_loader, model, epochs=args['epochs'], learning_rate=args['lr'])

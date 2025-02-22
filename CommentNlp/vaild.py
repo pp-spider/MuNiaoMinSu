@@ -1,27 +1,16 @@
-import torch.nn as nn
 import torch
 import numpy as np
 import jieba
 from gensim.models import Word2Vec
+from configs import args
+from lstm import LSTMClassifier
+from bilstm import BiLSTMClassifier
 
 label_dict = {
+    '2': '中性情绪',
     '1': '正面情绪',
     '0': '负面情绪'
 }
-
-
-class LSTMClassifier(nn.Module):
-    def __init__(self, input_dim, hidden_dim, output_dim, num_layers=2):
-        super(LSTMClassifier, self).__init__()
-        self.lstm = nn.LSTM(input_dim, hidden_dim, num_layers, batch_first=True)
-        self.fc = nn.Linear(hidden_dim, output_dim)
-
-    def forward(self, x):
-        # x 的形状: (batch_size, seq_len, input_dim)
-        lstm_out, _ = self.lstm(x)  # lstm_out 的形状: (batch_size, seq_len, hidden_dim)
-        lstm_out = lstm_out[:, -1, :]  # 取最后一个时间步的输出
-        out = self.fc(lstm_out)  # 全连接层
-        return out
 
 
 def process_words(text: str,  stopwords: list):
@@ -44,7 +33,8 @@ def text_to_vec(words: list, seq_len):
     else:
         word_vectors = word_vectors[:seq_len]
 
-    text_tensor = torch.tensor(word_vectors, dtype=torch.float32)
+    word_vectors_np = np.array(word_vectors)
+    text_tensor = torch.tensor(word_vectors_np, dtype=torch.float32)
 
     return text_tensor
 
@@ -68,17 +58,18 @@ def load_stopwords(stopwords_path):
 
 if __name__ == '__main__':
     # 加载 Word2Vec 模型
-    word2vec_model = Word2Vec.load("word2vec_model.bin")
+    word2vec_model = Word2Vec.load(args['w2v_model'])
 
     input_dim = word2vec_model.vector_size
-    hidden_dim = 128
-    output_dim = 2  # 假设是二分类问题
-    seq_len = 100
+    hidden_dim = args['hidden_dim']
+    output_dim = args['output_dim']
+    seq_len = args['sql_len']
 
-    model = LSTMClassifier(input_dim, hidden_dim, output_dim)
-    model.load_state_dict(torch.load('./models/model.pth'))
+    # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
+    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim)
+    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3.pth'))
 
-    stopwords = load_stopwords('./stopwords-master/hit_stopwords.txt')
-    s = ''
+    stopwords = load_stopwords(args['stop_words'])
+    s = '房子条件还行'
     resp = vaild(s, stopwords, seq_len)
     print(s, resp)

@@ -67,7 +67,7 @@ def text_to_vectors(data, model):
 # 7. 划分训练集和测试集
 def split_train_test(data, test_size=0.2, random_state=42):
     X_train, X_test, y_train, y_test = train_test_split(
-        data['words'], data['label'], test_size=test_size, random_state=random_state
+        data['words'], data['label'], test_size=test_size, random_state=random_state, stratify=data['label']
     )
     return X_train, X_test, y_train, y_test
 
@@ -75,7 +75,7 @@ def split_train_test(data, test_size=0.2, random_state=42):
 # 主程序
 if __name__ == "__main__":
     # 文件路径
-    csv_file_path = './data/all_datas.csv'  # 替换为你的CSV文件路径
+    csv_file_path = './data1/all_datas.csv'  # 替换为你的CSV文件路径
     stopwords_path = './stopwords-master/hit_stopwords.txt'  # 替换为你的停用词文件路径
 
     # 加载数据和停用词
