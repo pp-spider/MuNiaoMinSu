@@ -9,6 +9,8 @@ from lxml import etree
 import json
 from ToMysql import Mslq
 import threading
+from datetime import datetime
+
 
 session = requests.session()
 session.headers = {
@@ -209,8 +211,8 @@ def start_page(citys):
         conns.append(msql.connect())
 
     def start(idx, conn):
-        sql = "INSERT INTO homestay (hid,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment) VALUES" \
-              " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        sql = "INSERT INTO homestay_new (hid,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment, created) VALUES" \
+              " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
         for j in final_list[idx[0]:idx[1]]:
             totalpage = getTotalPage(j)
             for k in range(totalpage):
@@ -219,6 +221,7 @@ def start_page(citys):
                     f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is crwaling,\tDetailList: {len(data_ids)}")
                 for i in range(len(data_ids)):
                     data = RoomDetailData(j, data_ids[i], data_titles[i])
+                    data.append(formatted_date)
                     msql.write(conn, data, sql)
                     print(f"Data: {data_titles[i]} over,\tNum: {i + 1}")
                     time.sleep(random.uniform(1, 3))
@@ -236,9 +239,9 @@ def start_page(citys):
 
 def start_master():
     conn = msql.connect()
-    sql = "insert into room_master (master_id, name, good_ration, reply_ration, reciveOrder_ration, hids) VALUES (%s, %s, %s, %s, %s, %s)"
+    sql = "insert into room_master_new (master_id, name, good_ration, reply_ration, reciveOrder_ration, hids, created) VALUES (%s, %s, %s, %s, %s, %s, %s)"
     urls = msql.search(conn,
-                 "select room_master_info_url from homestay group by room_master_info_url")
+                 "select room_master_info_url from homestay_new group by room_master_info_url")
     length = len(urls)
     xx = int(length/5)
     urls_split = [[0, xx], [xx, 2*xx], [2*xx, 3*xx], [3*xx, 4*xx], [4*xx, length]]
@@ -264,6 +267,10 @@ def start_master():
 
 
 if __name__ == '__main__':
+    # 当前日期和时间
+    now = datetime.now()
+    # 格式化日期和时间
+    formatted_date = now.strftime("%Y-%m-%d")
     code = VaildCode()
     CheckLogin(code)
     start_page(list_city1)

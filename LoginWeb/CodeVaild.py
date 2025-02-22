@@ -4,8 +4,8 @@ import os
 from torchvision import datasets, transforms
 import numpy as np
 from PIL import Image
-from 木鸟民宿.VaildatePicture.models.SelfNet import SelfNet
-from 木鸟民宿.VaildatePicture.models.LeNet import LeNet5
+from VaildatePicture.models.SelfNet import SelfNet
+from VaildatePicture.models.LeNet import LeNet5
 
 
 class Vaild:
