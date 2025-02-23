@@ -167,6 +167,32 @@ def RoomDetailData(city, id_, title_):
     return data
 
 
+def bad_comments(id_):
+    url = f'https://www.muniao.com/room/{id_}.html'
+    resp = session.get(url)
+    Html = etree.HTML(resp.text)
+    bad_comments = []
+    try:
+        room_evaluate = Html.xpath('//*[@class="room_evaluate"]/li/div[2]/div[2]/text()')
+        socres = Html.xpath('//div[@class="w_fLeft f12"]/span[@class="red"]/text()')
+        ratings = [int(r) for r in socres]
+        # 计算每组4个评分的平均值
+        group_size = 4
+        average_ratings = []
+        for i in range(0, len(ratings), group_size):
+            group = ratings[i:i + group_size]
+            average = sum(group) / len(group)
+            average_ratings.append(average)
+        # 将评论和对应的平均评分组合
+        results = list(zip(room_evaluate, average_ratings))
+        for i in results:
+            if i[1] <= 3:
+                bad_comments.append(i[0])
+        return bad_comments
+    except ZeroDivisionError:
+        return None
+
+
 def FangDongDetail(url):
     master_id = url.split('/')[-2]
     resp = session.get(url)
@@ -198,7 +224,7 @@ def FangDongDetail(url):
 
 
 def start_page(citys):
-    sql_citys = 'select cname from homestay group by cname'
+    sql_citys = 'select cname from homestay_new group by cname'
     search_conn = msql.connect()
     exisit_citys = msql.search(search_conn, sql_citys)
     list_exisit_citys = []
@@ -265,6 +291,31 @@ def start_master():
         i.join()
 
 
+def start_bad_comments(citys):
+    def start(idx):
+        for j in citys[idx[0]:idx[1]]:
+            totalpage = getTotalPage(j)
+            for k in range(totalpage):
+                data_ids, data_titles = CityRoomList(j, k + 1)
+                print(
+                    f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is crwaling,\tDetailList: {len(data_ids)}")
+                for i in range(len(data_ids)):
+                    comments = bad_comments(data_ids[i])
+                    if comments:
+                        with open('./Bad_words.txt', 'a', encoding='utf-8')as f:
+                            for comment in comments:
+                                f.write(comment.strip()+'\n')
+                    time.sleep(random.uniform(1, 3))
+
+    tasks = []
+    for i in range(len(citys_split)):
+        tasks.append(threading.Thread(target=start, args=(citys_split[i], )))
+    for i in tasks:
+        i.start()
+    for i in tasks:
+        i.join()
+
+
 
 if __name__ == '__main__':
     # 当前日期和时间
@@ -273,7 +324,8 @@ if __name__ == '__main__':
     formatted_date = now.strftime("%Y-%m-%d")
     code = VaildCode()
     CheckLogin(code)
-    start_page(list_city1)
+    # start_page(list_city1)
+    start_bad_comments(list_city1)
 
 
 

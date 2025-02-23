@@ -75,7 +75,7 @@ if __name__ == '__main__':
 
     # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
     model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args["num_layers"])
-    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3_1_2025-02-23-16-50-11_cuda.pth'))
+    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_64_label_3_1_2025-02-23-17-09-03_cuda.pth'))
     stopwords = load_stopwords(args['stop_words'])
     for i in range(3):
         count = 0

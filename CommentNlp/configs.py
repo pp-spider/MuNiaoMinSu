@@ -3,10 +3,10 @@ args = {
     "sql_len": 50,
     "train_data": "./data1/train_data1.csv",
     "test_data": "./data1/test_data1.csv",
-    "batch_size": 64,
-    "hidden_dim": 128,
+    "batch_size": 128,
+    "hidden_dim": 64,
     "output_dim": 3,
-    "epochs": 200,
+    "epochs": 150,
     "lr": 0.001,
     "num_layers": 1,
     "stop_words": "./stopwords-master/hit_stopwords.txt"
