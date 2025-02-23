@@ -2,7 +2,7 @@ import torch.nn as nn
 
 
 class BiLSTMClassifier(nn.Module):
-    def __init__(self, input_dim, hidden_dim, output_dim, num_layers=1):
+    def __init__(self, input_dim, hidden_dim, output_dim, num_layers):
         super(BiLSTMClassifier, self).__init__()
         self.name = 'BILSTM'
         self.bilstm = nn.LSTM(input_dim, hidden_dim, num_layers, batch_first=True, bidirectional=True)

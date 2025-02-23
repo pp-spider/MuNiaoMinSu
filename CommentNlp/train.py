@@ -10,6 +10,7 @@ import json
 from configs import args
 from lstm import LSTMClassifier
 from bilstm import BiLSTMClassifier
+from datetime import datetime
 
 
 
@@ -75,51 +76,63 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate):
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=learning_rate)
 
+    model.to(device)
+
     # 训练模型
     acc = 0
-    correct = 0
-    total = 0
     for epoch in range(epochs):
         model.train()
         total_loss = 0
+        train_correct = 0
+        train_total = 0
         for batch in train_loader:
             inputs, labels = batch
-            # inputs = inputs.view(32, 30, 100)   # (batch_size, seq_len, feature_size)
-            # inputs = inputs.unsqueeze(1)
             inputs, labels = inputs.to(device), labels.to(device)
+
             outputs = model(inputs)
             _, predicted = torch.max(outputs, 1)
+
             loss = criterion(outputs, labels)
+
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
+
             total_loss += loss.item()
-            total += labels.size(0)
-            correct += (predicted == labels).sum().item()
-        avg_loss = total_loss / len(train_loader)
-        accuracy = 100 * correct / total
-        print(f"Epoch {epoch + 1}/{epochs}, Loss: {avg_loss}, Accuracy: {accuracy:.2f}%")
+            train_total += labels.size(0)
+            train_correct += (predicted == labels).sum().item()
+
+        train_avg_loss = total_loss / len(train_loader)
+        train_accuracy = 100 * train_correct / train_total
+        print(f"Epoch {epoch + 1}/{epochs}, Loss: {train_avg_loss}, Accuracy: {train_accuracy:.2f}%")
 
         # 在测试集上评估模型
         model.eval()
-        correct = 0
-        total = 0
+        test_correct = 0
+        test_total = 0
         with torch.no_grad():
             for batch in test_loader:
                 inputs, labels = batch
-                # inputs = inputs.unsqueeze(1)  # 添加序列长度维度
                 inputs, labels = inputs.to(device), labels.to(device)
+
                 outputs = model(inputs)
                 _, predicted = torch.max(outputs, 1)
-                total += labels.size(0)
-                correct += (predicted == labels).sum().item()
-        accuracy = 100 * correct / total
-        if accuracy > acc:
-            torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_3.pth')
-        print(f"Test Accuracy: {accuracy:.2f}%")
+
+                test_total += labels.size(0)
+                test_correct += (predicted == labels).sum().item()
+
+        test_accuracy = 100 * test_correct / test_total
+        if test_accuracy > acc:
+            acc = test_accuracy
+            torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{device}.pth')
+        print(f"Test Accuracy: {test_accuracy:.2f}%")
 
 
 if __name__ == "__main__":
+    # 当前日期和时间
+    now = datetime.now()
+    # 格式化日期和时间
+    formatted_date = now.strftime("%Y-%m-%d-%H-%M-%S")
     # 选择设备
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(device)
@@ -134,9 +147,8 @@ if __name__ == "__main__":
     # 定义 LSTM 模型
     input_dim = word2vec_model.vector_size
     hidden_dim = args['hidden_dim']
-    output_dim = args['output_dim']  # 假设是二分类问题
+    output_dim = args['output_dim']
     # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
-    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim)
-    model.to(device)
+    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
     # 训练模型
     train_model(train_loader, test_loader, model, epochs=args['epochs'], learning_rate=args['lr'])

@@ -70,6 +70,27 @@ if __name__ == '__main__':
     model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3.pth'))
 
     stopwords = load_stopwords(args['stop_words'])
-    s = '房子条件还行'
-    resp = vaild(s, stopwords, seq_len)
-    print(s, resp)
+
+    from LoginWeb.ToMysql import Mslq
+    import json
+    import re
+
+    msql = Mslq()
+    conn = msql.connect()
+    cursor = conn.cursor()
+    sql = """
+    SELECT
+        comment
+    FROM homestay_new
+    WHERE JSON_LENGTH(`comment`)!=0
+    """
+    cursor.execute(sql)
+    result = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    for i in result:
+        j_arr = json.loads(i[0])
+        for j in j_arr:
+            text_without_newlines = re.sub(r"\s+", "", j)
+            resp = vaild(text_without_newlines, stopwords, seq_len)
+            print(text_without_newlines, resp)

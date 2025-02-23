@@ -62,6 +62,8 @@ if __name__ == '__main__':
     data_0 = pd.read_csv('./data/data_0.csv', encoding='utf-8')
     data_1 = pd.read_csv('./data/data_1_2000.csv', encoding='utf-8')
     data_2 = pd.read_csv('./data/data_2.csv', encoding='utf-8')
+
+
     all_data = [data_0, data_1, data_2]
     # 加载 Word2Vec 模型
     word2vec_model = Word2Vec.load(args['w2v_model'])
@@ -72,8 +74,8 @@ if __name__ == '__main__':
     seq_len = args['sql_len']
 
     # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
-    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim)
-    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3.pth'))
+    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args["num_layers"])
+    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3_1_2025-02-23-16-50-11_cuda.pth'))
     stopwords = load_stopwords(args['stop_words'])
     for i in range(3):
         count = 0
