@@ -1,7 +1,7 @@
 import pandas as pd
 
 # 读取 CSV 文件
-data = pd.read_csv('./data/datas.csv', encoding='utf-8')
+data = pd.read_csv('./data1/all_datas.csv', encoding='utf-8')
 
 # 获取行数
 rows = data.shape[0]
@@ -19,8 +19,11 @@ quit_flag = False
 # 遍历每一行，显示 review 并让用户输入 label
 for i in range(rows):
     review = data.at[i, 'review']  # 获取当前行的 review
+    label = data.at[i, 'label']
+    if int(label) != 2: continue
     print(f"Review {i + 1}/{rows}:")
     print(review)
+    print(label)
 
     # 提示用户输入 label 或退出
     user_input = input("Enter label for this review (or 'q' to quit): ").strip()
