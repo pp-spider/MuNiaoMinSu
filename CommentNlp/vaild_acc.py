@@ -2,6 +2,8 @@ import torch
 import numpy as np
 import jieba
 from gensim.models import Word2Vec
+from sympy.codegen import Print
+
 from configs import args
 import pandas as pd
 from lstm import LSTMClassifier
@@ -64,7 +66,7 @@ if __name__ == '__main__':
     data_2 = pd.read_csv('./data/data_2.csv', encoding='utf-8')
 
 
-    all_data = [data_0, data_1, data_2]
+    all_data = [('0', data_0), ('1', data_1), ('2', data_2)]
     # 加载 Word2Vec 模型
     word2vec_model = Word2Vec.load(args['w2v_model'])
 
@@ -75,12 +77,18 @@ if __name__ == '__main__':
 
     # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
     model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args["num_layers"])
-    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_64_label_3_1_2025-02-23-17-09-03_cuda.pth'))
+    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3_1_2025-02-28-18-10-19_32_cpu.pth'))
     stopwords = load_stopwords(args['stop_words'])
-    for i in range(3):
+    label_0 = {'0': 0, '1': 0, '2':0}
+    label_1 = {'0': 0, '1': 0, '2':0}
+    label_2 = {'0': 0, '1': 0, '2':0}
+    all_label_point = [label_0, label_1, label_2]
+    index = 0
+    for i in all_data:
         count = 0
         total = 0
-        for j in all_data[i].values:
+        data = i[1]
+        for j in data.values:
             try:
                 resp = vaild(j[0], stopwords, seq_len)
             except AttributeError:
@@ -89,8 +97,13 @@ if __name__ == '__main__':
                 exit()
             if resp == j[1]:
                 total += 1
-            # else:
-                # print(j[0], resp)
+            if i[0] == '0':
+                label_0[str(resp)] = label_0[str(resp)] + 1
+            elif i[0] == '1':
+                label_1[str(resp)] = label_1[str(resp)] + 1
+            else:
+                label_2[str(resp)] = label_2[str(resp)] + 1
             count += 1
         print(f"该数据集准确率：{total/count: .2f}%")
-        print()
+        print(all_label_point[index])
+        index += 1
