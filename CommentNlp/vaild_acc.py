@@ -77,7 +77,7 @@ if __name__ == '__main__':
 
     # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
     model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args["num_layers"])
-    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3_1_2025-02-28-18-10-19_32_cpu.pth'))
+    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3_1_2025-02-28-18-05-31_16_cpu.pth'))
     stopwords = load_stopwords(args['stop_words'])
     label_0 = {'0': 0, '1': 0, '2':0}
     label_1 = {'0': 0, '1': 0, '2':0}
@@ -103,6 +103,8 @@ if __name__ == '__main__':
                 label_1[str(resp)] = label_1[str(resp)] + 1
             else:
                 label_2[str(resp)] = label_2[str(resp)] + 1
+                if resp != 2:
+                    print(j[0], resp)
             count += 1
         print(f"该数据集准确率：{total/count: .2f}%")
         print(all_label_point[index])
