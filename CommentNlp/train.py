@@ -8,8 +8,7 @@ from gensim.models import Word2Vec
 import random
 import json
 from configs import args
-from lstm import LSTMClassifier
-from bilstm import BiLSTMClassifier
+from models.model_code.bilstm import BiLSTMClassifier
 from datetime import datetime
 
 
@@ -124,7 +123,7 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate):
         test_accuracy = 100 * test_correct / test_total
         if test_accuracy > acc:
             acc = test_accuracy
-            torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{device}.pth')
+            torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{args["batch_size"]}_{device}.pth')
         print(f"Test Accuracy: {test_accuracy:.2f}%")
 
 

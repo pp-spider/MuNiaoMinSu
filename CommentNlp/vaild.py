@@ -3,8 +3,9 @@ import numpy as np
 import jieba
 from gensim.models import Word2Vec
 from configs import args
-from lstm import LSTMClassifier
-from bilstm import BiLSTMClassifier
+from models.model_code.bilstm import BiLSTMClassifier
+import pandas as pd
+import re
 
 label_dict = {
     '2': '中性情绪',
@@ -41,19 +42,51 @@ def text_to_vec(words: list, seq_len):
 
 
 def vaild(text: str, stop_words, seq_len):
+    text = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text))
     inputs = text_to_vec(process_words(text, stop_words), seq_len)
     model.eval()
     with torch.no_grad():
         inputs = inputs.unsqueeze(0)
         outputs = model(inputs)
         _, predicted = torch.max(outputs, 1)
-    return label_dict[str(predicted.item())]
+    return predicted.item()
 
 
 def load_stopwords(stopwords_path):
     with open(stopwords_path, 'r', encoding='utf-8') as f:
         stopwords = set([line.strip() for line in f.readlines()])
     return stopwords
+
+
+def test_test_data():
+    datas = pd.read_csv('./data10/test_data.csv')
+    count = 0
+    point = 0
+    label_0 = {'0': 0, '1': 0, '2': 0}
+    label_1 = {'0': 0, '1': 0, '2': 0}
+    label_2 = {'0': 0, '1': 0, '2': 0}
+    for i in range(datas.shape[0]):
+        text = datas.iloc[i, 0]
+        label = datas.iloc[i, 2]
+        resp = vaild(text, stopwords, seq_len)
+        if resp == label:
+            point += 1
+        if label == 0:
+            label_0[str(resp)] += 1
+        if label == 1:
+            label_1[str(resp)] += 1
+        if label == 2:
+            label_2[str(resp)] += 1
+        count += 1
+    print(f"准确率：{point / count: .2f}")
+    print("标签0：{0} 准确率：{1}".format(label_0, label_0['0'] / sum(label_0.values())))
+    print("标签1：{0} 准确率：{1}".format(label_1, label_1['1'] / sum(label_1.values())))
+    print("标签2：{0} 准确率：{1}".format(label_2, label_2['2'] / sum(label_2.values())))
+
+
+def valid_data(text):
+    resp = vaild(text, stopwords, seq_len)
+    print(label_dict[str(resp)])
 
 
 if __name__ == '__main__':
@@ -66,31 +99,11 @@ if __name__ == '__main__':
     seq_len = args['sql_len']
 
     # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
-    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim)
-    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_128_label_3.pth'))
+    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_64_label_3_1_2025-03-01-17-22-39_32_cuda.pth'))
 
     stopwords = load_stopwords(args['stop_words'])
 
-    from LoginWeb.ToMysql import Mslq
-    import json
-    import re
+    test_test_data()
 
-    msql = Mslq()
-    conn = msql.connect()
-    cursor = conn.cursor()
-    sql = """
-    SELECT
-        comment
-    FROM homestay_new
-    WHERE JSON_LENGTH(`comment`)!=0
-    """
-    cursor.execute(sql)
-    result = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    for i in result:
-        j_arr = json.loads(i[0])
-        for j in j_arr:
-            text_without_newlines = re.sub(r"\s+", "", j)
-            resp = vaild(text_without_newlines, stopwords, seq_len)
-            print(text_without_newlines, resp)
+

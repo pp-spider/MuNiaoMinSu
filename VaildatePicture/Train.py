@@ -116,7 +116,8 @@ def test(model, device, test_loader, criterion):
 
 
 # 选择设备
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = 'cpu'
 model.to(device)
 
 # 训练模型
@@ -126,4 +127,4 @@ for epoch in range(1, num_epochs + 1):
     train(model, device, train_loader, optimizer, epoch)
     test_loss, test_accuracy = test(model, device, test_loader, criterion)
     if test_accuracy > max_acc:
-        torch.save(model.state_dict(), f"models/model_state_dict/{model.get_name()}_{test_accuracy:.2f}.pth")
+        torch.save(model.state_dict(), f"models/model_state_dict/{model.get_name()}_{test_accuracy:.2f}_{device}.pth")

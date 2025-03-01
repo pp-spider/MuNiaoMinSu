@@ -302,7 +302,7 @@ def start_bad_comments(citys):
                 for i in range(len(data_ids)):
                     comments = bad_comments(data_ids[i])
                     if comments:
-                        with open('./Bad_words.txt', 'a', encoding='utf-8')as f:
+                        with open('../CommentNlp/data/Bad_words.txt', 'a', encoding='utf-8')as f:
                             for comment in comments:
                                 f.write(comment.strip()+'\n')
                     time.sleep(random.uniform(1, 3))
