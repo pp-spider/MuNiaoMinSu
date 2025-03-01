@@ -59,7 +59,7 @@ def load_stopwords(stopwords_path):
 
 
 def test_test_data():
-    datas = pd.read_csv('./data10/test_data.csv')
+    datas = pd.read_csv('./data12/test_data.csv')
     count = 0
     point = 0
     label_0 = {'0': 0, '1': 0, '2': 0}
@@ -100,10 +100,11 @@ if __name__ == '__main__':
 
     # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
     model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_64_label_3_1_2025-03-01-17-22-39_32_cuda.pth'))
+    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_64_label_3_1_2025-03-01-18-00-17_32_cuda.pth'))
 
     stopwords = load_stopwords(args['stop_words'])
 
     test_test_data()
+    # valid_data("垃圾")
 
 

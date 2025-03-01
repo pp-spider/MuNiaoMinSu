@@ -76,7 +76,7 @@ def split_train_test(data, test_size=0.2, random_state=42):
 # 主程序
 if __name__ == "__main__":
     # 文件路径
-    csv_file_path = '../../data10/all_datas.csv'  # 替换为你的CSV文件路径
+    csv_file_path = '../../data12/all_datas.csv'  # 替换为你的CSV文件路径
     stopwords_path = '../../stopwords-master/hit_stopwords.txt'  # 替换为你的停用词文件路径
 
     # 加载数据和停用词
@@ -104,9 +104,9 @@ if __name__ == "__main__":
     print("训练集标签形状:", y_train.shape)
     print("测试集标签形状:", y_test.shape)
     # 保存词向量模型
-    word2vec_model.save("../../data10/word2vec_model.bin")
+    word2vec_model.save("../../data12/word2vec_model.bin")
 
     train_data = pd.DataFrame({'review': data['review'][y_train.index], 'words': data['words'][y_train.index], 'label': y_train})
     test_data = pd.DataFrame({'review': data['review'][y_test.index], 'words': data['words'][y_test.index], 'label': y_test})
-    train_data.to_csv("../../data10/train_data.csv", index=False, encoding='utf-8')
-    test_data.to_csv("../../data10/test_data.csv", index=False, encoding='utf-8')
+    train_data.to_csv("../../data12/train_data.csv", index=False, encoding='utf-8')
+    test_data.to_csv("../../data12/test_data.csv", index=False, encoding='utf-8')

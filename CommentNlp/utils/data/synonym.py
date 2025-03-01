@@ -30,14 +30,16 @@ def change_syno(text_):
 
 
 if __name__ == '__main__':
-    data = pd.read_csv('../../data/data_2.csv', encoding='utf-8')
+    label = 0
+    data = pd.read_csv(f'../../data/data_{label}.csv', encoding='utf-8')
     with open('../../syno/synonyms.json', 'r', encoding='utf-8')as f:
         data_json = json.loads(f.read())
-
+    new_data = pd.DataFrame(columns=["review", "label"])
     try:
-        for i in range(800, data.shape[0]):
+        for i in range(1861, data.shape[0]):
             new_text = change_syno(data.iloc[i, 0])
-            data.iloc[i, 0] = new_text
-    except Exception:
-        data.to_csv('../../data/data_2_s.csv', index=False, encoding='utf-8')
-    data.to_csv('../../data/data_2_s.csv', index=False, encoding='utf-8')
+            new_data.loc[i] = [new_text, label]
+    except Exception as e:
+        print(e)
+        new_data.to_csv(f'../../data/data_{label}_s.csv', index=False, encoding='utf-8')
+    new_data.to_csv(f'../../data/data_{label}_s.csv', index=False, encoding='utf-8')
