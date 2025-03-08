@@ -8,9 +8,10 @@ from gensim.models import Word2Vec
 import random
 import json
 from configs import args
-from models.model_code.bilstm import BiLSTMClassifier
 from datetime import datetime
-
+from models.model_code.bilstm import BiLSTMClassifier
+from models.model_code.bilstm_attention import BiLSTMClassifier_Attention
+from models.model_code.bilstm_multi_attention import BiLSTMClassifier_Multi_Attention
 
 
 # 设置随机种子
@@ -60,6 +61,43 @@ class TextDataset(Dataset):
         return text_tensor, label_tensor
 
 
+# 定义早停法类
+class EarlyStopping:
+    def __init__(self, patience=5, delta=0.0, path='checkpoint.pt'):
+        """
+        :param patience: 允许模型性能不提升的 epoch 数量
+        :param delta: 验证集性能提升的最小阈值
+        :param path: 模型保存路径
+        """
+        self.patience = patience
+        self.delta = delta
+        self.path = path
+        self.best_score = None
+        self.early_stop = False
+        self.counter = 0
+
+    def __call__(self, val_acc, model):
+        score = val_acc  # 使用准确率作为性能指标，越大越好
+
+        if self.best_score is None:
+            self.best_score = score
+            self.save_checkpoint(model)
+        elif score < self.best_score + self.delta:
+            self.counter += 1
+            print(f"EarlyStopping counter: {self.counter} out of {self.patience}")
+            if self.counter >= self.patience:
+                self.early_stop = True
+        else:
+            self.best_score = score
+            self.save_checkpoint(model)
+            self.counter = 0
+
+    def save_checkpoint(self, model):
+        """保存当前最佳模型"""
+        torch.save(model.state_dict(), self.path)
+        print(f"Model saved to {self.path}")
+
+
 def create_dataloaders(train_file, test_file, word2vec_model, batch_size, seq_len):
     train_dataset = TextDataset(train_file, word2vec_model, seq_len=seq_len)
     test_dataset = TextDataset(test_file, word2vec_model, seq_len=seq_len)
@@ -70,12 +108,15 @@ def create_dataloaders(train_file, test_file, word2vec_model, batch_size, seq_le
     return train_loader, test_loader
 
 
-def train_model(train_loader, test_loader, model, epochs, learning_rate):
+def train_model(train_loader, test_loader, model, epochs, learning_rate, patience=5, delta=0.001):
     # 定义损失函数和优化器
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=learning_rate)
 
     model.to(device)
+
+    # 初始化早停法
+    early_stopping = EarlyStopping(patience=patience, delta=delta, path=f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{args["batch_size"]}_{device}.pth')
 
     # 训练模型
     acc = 0
@@ -121,10 +162,17 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate):
                 test_correct += (predicted == labels).sum().item()
 
         test_accuracy = 100 * test_correct / test_total
-        if test_accuracy > acc:
-            acc = test_accuracy
-            torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{args["batch_size"]}_{device}.pth')
+        # if test_accuracy > acc:
+        #     acc = test_accuracy
+        #     torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{args["batch_size"]}_{device}.pth')
         print(f"Test Accuracy: {test_accuracy:.2f}%")
+
+        # 调用早停法
+        early_stopping(test_accuracy, model)
+
+        if early_stopping.early_stop:
+            print("Early stopping triggered.")
+            break
 
 
 if __name__ == "__main__":
@@ -147,7 +195,9 @@ if __name__ == "__main__":
     input_dim = word2vec_model.vector_size
     hidden_dim = args['hidden_dim']
     output_dim = args['output_dim']
-    # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
-    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
+
+    # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
+    # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
     # 训练模型
     train_model(train_loader, test_loader, model, epochs=args['epochs'], learning_rate=args['lr'])

@@ -4,8 +4,12 @@ import jieba
 from gensim.models import Word2Vec
 from configs import args
 from models.model_code.bilstm import BiLSTMClassifier
+from models.model_code.bilstm_attention import BiLSTMClassifier_Attention
+from models.model_code.bilstm_multi_attention import BiLSTMClassifier_Multi_Attention
 import pandas as pd
 import re
+from LoginWeb.ToMysql import Mslq
+import json
 
 label_dict = {
     '2': '中性情绪',
@@ -42,14 +46,14 @@ def text_to_vec(words: list, seq_len):
 
 
 def vaild(text: str, stop_words, seq_len):
-    text = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text))
+    text = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text)).strip()
     inputs = text_to_vec(process_words(text, stop_words), seq_len)
     model.eval()
     with torch.no_grad():
         inputs = inputs.unsqueeze(0)
         outputs = model(inputs)
         _, predicted = torch.max(outputs, 1)
-    return predicted.item()
+    return text, predicted.item()
 
 
 def load_stopwords(stopwords_path):
@@ -59,7 +63,7 @@ def load_stopwords(stopwords_path):
 
 
 def test_test_data():
-    datas = pd.read_csv('./data12/test_data.csv')
+    datas = pd.read_csv('./data13/test_data.csv')
     count = 0
     point = 0
     label_0 = {'0': 0, '1': 0, '2': 0}
@@ -68,7 +72,7 @@ def test_test_data():
     for i in range(datas.shape[0]):
         text = datas.iloc[i, 0]
         label = datas.iloc[i, 2]
-        resp = vaild(text, stopwords, seq_len)
+        _, resp = vaild(text, stopwords, seq_len)
         if resp == label:
             point += 1
         if label == 0:
@@ -84,8 +88,29 @@ def test_test_data():
     print("标签2：{0} 准确率：{1}".format(label_2, label_2['2'] / sum(label_2.values())))
 
 
+def valid_sql_data():
+    msql = Mslq()
+    conn = msql.connect()
+    cursor = conn.cursor()
+    sql = """
+    SELECT
+        comment
+    FROM homestay_new
+    WHERE JSON_LENGTH(`comment`)!=0
+    """
+    cursor.execute(sql)
+    result = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    for i in result:
+        for j in json.loads(i[0]):
+            text, label = vaild(j, stopwords, seq_len)
+            if label == 0:
+                print(text, label_dict[str(label)])
+
+
 def valid_data(text):
-    resp = vaild(text, stopwords, seq_len)
+    text, resp = vaild(text, stopwords, seq_len)
     print(label_dict[str(resp)])
 
 
@@ -98,13 +123,15 @@ if __name__ == '__main__':
     output_dim = args['output_dim']
     seq_len = args['sql_len']
 
-    # model = LSTMClassifier(input_dim, hidden_dim, output_dim)
-    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model.load_state_dict(torch.load('./models/model_BILSTM_0.001_64_label_3_1_2025-03-01-18-00-17_32_cuda.pth'))
+    # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
+    # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model.load_state_dict(torch.load('./models/model_BILSTM_MULTI_ATTENTION_0.001_128_label_3_1_2025-03-08-23-08-07_32_cuda.pth'))
 
     stopwords = load_stopwords(args['stop_words'])
 
-    test_test_data()
-    # valid_data("垃圾")
+    # test_test_data()
 
+    # valid_data("太完美")
 
+    valid_sql_data()
