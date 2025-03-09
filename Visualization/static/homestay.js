@@ -1,24 +1,63 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     const menuItems = document.querySelectorAll('.menu-item');
-    const dashboard = document.getElementById('dashboard');
-    const loadingOverlay = document.getElementById('loadingOverlay');
+    const dashboard_overview = document.getElementById('dashboard_overview');
+    const sentiment_dashboard = document.getElementById('sentiment_dashboard');
+    const mainContents = document.querySelectorAll(".main-content");
+    const form = document.getElementById('sentimentForm');
+    const resultCard = document.getElementById('resultCard');
+    const resultContent = document.getElementById('resultContent');
+    const historyCard = document.getElementById('historyCard');
+    const historyContent = document.getElementById('historyContent');
 
-    // 模拟数据加载延迟
-    setTimeout(() => {
-        loadingOverlay.style.display = 'none';
 
-        // 显示卡片动画
-        const cards = dashboard.querySelectorAll('.card');
-        cards.forEach((card, index) => {
-            setTimeout(() => {
-                card.classList.add('visible');
-            }, index * 200);
-        });
+    // 保存历史记录到 localStorage
+    function saveHistory(comment, sentiment) {
+        const history = JSON.parse(localStorage.getItem("sentimentHistory")) || [];
+        history.push({ comment, sentiment });
+        localStorage.setItem("sentimentHistory", JSON.stringify(history));
+    }
 
-        // 加载图表
-        loadCharts();
-    }, 1500);
+    // 显示历史记录
+    function displayHistory() {
+        const history = JSON.parse(localStorage.getItem("sentimentHistory")) || [];
+        historyContent.innerHTML = ""; // 清空历史记录区域
+
+        if (history.length === 0) {
+            historyContent.innerHTML = "<p style='text-align: center; color: #7f8c8d;'>暂无历史记录</p>";
+        } else {
+            history.forEach((item, index) => {
+                const sentimentClass = item.sentiment === "积极" ? "positive" :
+                                       item.sentiment === "消极" ? "negative" : "neutral";
+                const historyItem = document.createElement("div");
+                historyItem.className = "history-item";
+                historyItem.innerHTML = `
+                    <p><strong>评论：</strong>${item.comment}</p>
+                    <p><strong>情感分析结果：</strong><span class="${sentimentClass}">${item.sentiment}</span></p>
+                    <button class="delete-history" data-index="${index}">删除</button>
+                `;
+                historyContent.appendChild(historyItem);
+            });
+        }
+    }
+
+    // 默认显示第一个页面
+    mainContents[0].style.display = "block";
+    for (let i = 1; i < mainContents.length; i++) {
+        mainContents[i].style.display = "none";
+    }
+
+    // 显示卡片动画
+    const cards = dashboard_overview.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.classList.remove('visible');
+        setTimeout(() => {
+            cards.forEach((card) => {
+                card.classList.add('visible');  // 重新添加 visible 类
+            });
+        }, 10);
+    });
+
 
     // 菜单点击事件
     menuItems.forEach(item => {
@@ -29,45 +68,82 @@ document.addEventListener('DOMContentLoaded', function() {
             // 为当前点击的菜单项添加active类
             this.classList.add('active');
 
-            // 重新显示加载动画
-            loadingOverlay.style.display = 'flex';
+            const viewName = item.getAttribute("data-view");
 
-            // 模拟加载延迟后显示内容
-            setTimeout(() => {
-                loadingOverlay.style.display = 'none';
+            // 隐藏所有主内容区
+            mainContents.forEach((content) => {
+                content.style.display = "none";
+            });
 
+            // 显示对应的主内容区
+            const targetContent = document.getElementById(viewName);
+            if (targetContent) {
+                // targetContent.style.display = "block";
                 // 重新应用卡片动画
-                const cards = dashboard.querySelectorAll('.card');
+                const cards = targetContent.querySelectorAll('.card');
+                console.log(cards);
+                targetContent.style.display = "block";
                 cards.forEach((card, index) => {
                     card.classList.remove('visible');
                     setTimeout(() => {
-                        card.classList.add('visible');
-                    }, index * 200);
+                        cards.forEach((card) => {
+                            card.classList.add('visible');  // 重新添加 visible 类
+                        });
+                    }, 10);
                 });
-
-                // 重新加载图表
-                loadCharts();
-            }, 1000);
+            }
         });
     });
 
-    // 加载图表函数
-    function loadCharts() {
-        // 使用 AJAX 请求从后端获取图表数据
-        fetch('/get_charts')
+
+    form.addEventListener('submit', function(event) {
+        event.preventDefault(); // 阻止表单默认提交行为
+
+        // 获取用户输入的评论
+        const comment = document.getElementById('commentInput').value.trim();
+        if (!comment) {
+            alert('请输入评论内容！');
+            return;
+        }
+
+        // 显示加载动画（可选）
+        resultContent.innerHTML = '<p style="color: #7f8c8d;">正在分析...</p>';
+        resultCard.style.display = 'block';
+
+        historyCard.style.display = 'block';
+
+        setTimeout(() => {
+            // 发送评论到后端
+            fetch('/analyze_sentiment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ comment: comment })
+            })
             .then(response => response.json())
             .then(data => {
-                // 假设后端返回的 data 包含四个图表的 HTML 代码
-                // document.getElementById('chart1').innerHTML = data.chart1;
-                // document.getElementById('chart2').innerHTML = data.chart2;
-                // document.getElementById('chart3').innerHTML = data.chart3;
-                // document.getElementById('chart4').innerHTML = data.chart4;
+                // 显示情感分析结果
+                if (data.sentiment === 'positive') {
+                    resultContent.innerHTML = `<p class="positive">情感分析结果：积极</p>`;
+                    saveHistory(comment, '积极');
+                } else if (data.sentiment === 'negative') {
+                    resultContent.innerHTML = `<p class="negative">情感分析结果：消极</p>`;
+                    saveHistory(comment, '消极');
+                } else {
+                    resultContent.innerHTML = `<p class="neutral">情感分析结果：中性</p>`;
+                    saveHistory(comment, '中性');
+                }
+                // 保存历史记录并更新图表
+                displayHistory();
 
-                // 执行 pyecharts 的渲染函数
-                window.dispatchEvent(new Event('resize'));
             })
             .catch(error => {
-                console.error('Error loading charts:', error);
+                console.error('Error:', error);
+                resultContent.innerHTML = '<p style="color: #e74c3c;">情感分析失败，请稍后再试。</p>';
             });
-    }
+            }, 500);
+    });
+    // 在页面加载时显示历史记录和更新图表
+    displayHistory();
 });

@@ -1,7 +1,10 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 from pyecharts.charts import Line, Pie, Map, Bar
 from pyecharts import options as opts
 from pyecharts.commons.utils import JsCode
+import random
+from CommentNlp.valid_api import valid_data
+
 
 app = Flask(__name__)
 
@@ -82,6 +85,16 @@ def chart4():
         yaxis_opts=opts.AxisOpts(name='百分比 (%)')
     )
     return chart4.render_embed()
+
+
+@app.route('/analyze_sentiment', methods=["POST"])
+def sentiment():
+    data = request.json
+    comment = data.get('comment', '')
+    text, sentiment = valid_data(str(comment).strip())
+    sentiment_ = ['negative', 'positive', 'neutral']
+
+    return jsonify({'sentiment': sentiment_[sentiment], 'text': text})
 
 
 if __name__ == '__main__':
