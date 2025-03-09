@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>民宿数据分析可视化</title>
+    <link rel="stylesheet" href="../static/homestay.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.1/dist/echarts.min.js"></script>
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 左侧菜单栏 -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>民宿数据分析</h1>
+            <p>数据可视化平台</p>
+        </div>
+        <div class="menu">
+            <div class="menu-item active" data-view="overview">
+                <span>数据概览</span>
+            </div>
+            <div class="menu-item" data-view="sentiment">
+                <span>评论情感分析</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="header">
+            <h1>数据概览</h1>
+            <div class="date-range">
+                <span>数据更新时间: 2023-06-15</span>
+            </div>
+        </div>
+
+        <div class="dashboard" id="dashboard">
+            <!-- 卡片1: 核心指标 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">核心指标</h2>
+                </div>
+                <div class="card-content">
+                    <div class="data-summary">
+                        <div class="data-item">
+                            <div class="data-value">856</div>
+                            <div class="data-label">总预订数</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">¥42,890</div>
+                            <div class="data-label">总收益</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">4.8</div>
+                            <div class="data-label">平均评分</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">82%</div>
+                            <div class="data-label">入住率</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <iframe src="/chart1" width="100%" height="100%" style="border: none"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片2: 预订分析 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">预订分析</h2>
+                </div>
+                <div class="card-content">
+                    <div class="data-summary">
+                        <div class="data-item">
+                            <div class="data-value">32%</div>
+                            <div class="data-label">提前预订比例</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">5.3</div>
+                            <div class="data-label">平均停留天数</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">12%</div>
+                            <div class="data-label">取消率</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">28%</div>
+                            <div class="data-label">重复预订率</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <iframe src="/chart2" width="100%" height="100%" style="border: none"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片3: 客人分析 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">客人分析</h2>
+                </div>
+                <div class="card-content">
+                    <div class="data-summary">
+                        <div class="data-item">
+                            <div class="data-value">2,145</div>
+                            <div class="data-label">总客人数</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">58%</div>
+                            <div class="data-label">男性比例</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">30-45岁</div>
+                            <div class="data-label">主要年龄段</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">45%</div>
+                            <div class="data-label">回头客比例</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <iframe src="/chart3" width="100%" height="100%" style="border: none"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片4: 评论情感分析 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">评论情感分析</h2>
+                </div>
+                <div class="card-content">
+                    <div class="data-summary">
+                        <div class="data-item positive">
+                            <div class="data-value">72%</div>
+                            <div class="data-label">正面评价</div>
+                        </div>
+                        <div class="data-item neutral">
+                            <div class="data-value">18%</div>
+                            <div class="data-label">中性评价</div>
+                        </div>
+                        <div class="data-item negative">
+                            <div class="data-value">10%</div>
+                            <div class="data-label">负面评价</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">4.7/5</div>
+                            <div class="data-label">总体评分</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <iframe src="/chart4" width="100%" height="100%" style="border: none"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <script src="../static/homestay.js"></script>
+</body>
+</html>

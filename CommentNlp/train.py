@@ -12,6 +12,7 @@ from datetime import datetime
 from models.model_code.bilstm import BiLSTMClassifier
 from models.model_code.bilstm_attention import BiLSTMClassifier_Attention
 from models.model_code.bilstm_multi_attention import BiLSTMClassifier_Multi_Attention
+from models.model_code.bilstm_bert_multi_attention import BiLSTMClassifier_Bert_Multi_Attention
 
 
 # 设置随机种子
@@ -198,6 +199,7 @@ if __name__ == "__main__":
 
     # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
     # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    # model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model = BiLSTMClassifier_Bert_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
     # 训练模型
     train_model(train_loader, test_loader, model, epochs=args['epochs'], learning_rate=args['lr'])
