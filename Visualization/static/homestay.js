@@ -95,6 +95,16 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // 删除历史记录
+    historyContent.addEventListener("click", (e) => {
+        if (e.target.classList.contains("delete-history")) {
+            const index = e.target.getAttribute("data-index");
+            const history = JSON.parse(localStorage.getItem("sentimentHistory")) || [];
+            history.splice(index, 1);
+            localStorage.setItem("sentimentHistory", JSON.stringify(history));
+            displayHistory(); // 更新历史记录显示
+        }
+    });
 
     form.addEventListener('submit', function(event) {
         event.preventDefault(); // 阻止表单默认提交行为
