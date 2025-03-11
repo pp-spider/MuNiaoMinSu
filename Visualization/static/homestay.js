@@ -9,6 +9,85 @@ document.addEventListener('DOMContentLoaded', function() {
     const resultContent = document.getElementById('resultContent');
     const historyCard = document.getElementById('historyCard');
     const historyContent = document.getElementById('historyContent');
+    // const dashboard = document.getElementById('dashboard');
+    // const loadingOverlay = document.getElementById('loadingOverlay');
+
+
+    // 定义一个函数来更新时间
+    function updateDate(newDate) {
+        // 获取包含日期的 <span> 元素
+        const dateSpans = document.querySelectorAll('.date-range span');
+       dateSpans.forEach(span => {
+            span.textContent = `数据更新时间: ${newDate}`;
+        });
+    }
+
+
+    setInterval(() => {
+        const now = new Date().toISOString().split('T')[0]; // 获取当前日期，格式为 YYYY-MM-DD
+        updateDate(now);
+    }, 86400000); // 每天更新一次
+
+    updateDate(new Date().toISOString().split('T')[0]);
+
+    // 价格区间分析指标
+    function updatePriceData(data) {
+        const price_range = document.getElementById('price_range')
+        const dataValues = price_range.querySelectorAll('.data-value')
+        dataValues[0].textContent = `${data['total']}`;
+        dataValues[1].textContent = `${data['min']}`;
+        dataValues[2].textContent = `${data['avg']}`;
+        dataValues[3].textContent = `${data['max']}`;
+    }
+
+    fetch('/prices')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok ' + response.statusText);
+            }
+            return response.json(); // 假设返回的是JSON格式
+        })
+        .then(data => {
+            console.log(data);
+            updatePriceData(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+
+    // 情感分析指标
+
+    function updateSentimentData(data) {
+        const sentiment_card = document.getElementById('sentiment_card');
+        const dataValues = sentiment_card.querySelectorAll('.data-value');
+        const rate = data['comment_rate'];
+        const labels = data['labels'];
+        const total_comment = labels['positive'] + labels['negative'] + labels['neutral'];
+        const positive = (labels['positive'] / total_comment * 100).toFixed(2);
+        const negative = (labels['negative'] / total_comment * 100).toFixed(2);
+        const neutral = (labels['neutral'] / total_comment * 100).toFixed(2);
+        dataValues[0].textContent = `${positive}%`;
+        dataValues[1].textContent = `${neutral}%`;
+        dataValues[2].textContent = `${negative}%`;
+        dataValues[3].textContent = `${rate}`;
+    }
+
+    fetch('/sentiments')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok ' + response.statusText);
+            }
+            return response.json(); // 假设返回的是JSON格式
+        })
+        .then(data => {
+            // console.log(data);
+            updateSentimentData(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+
+
 
 
     // 保存历史记录到 localStorage
@@ -40,6 +119,12 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+
+    // 模拟数据加载延迟
+    // setTimeout(() => {
+    //     loadingOverlay.style.display = 'none';
+    //
+    //     }, 5000);
 
     // 默认显示第一个页面
     mainContents[0].style.display = "block";

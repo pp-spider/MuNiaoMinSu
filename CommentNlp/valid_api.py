@@ -79,3 +79,4 @@ def vaild(text: str, stop_words, seq_len):
 def valid_data(text):
     text, resp = vaild(text, stopwords, seq_len)
     return text, resp
+

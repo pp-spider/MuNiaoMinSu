@@ -1,4 +1,5 @@
 import pymysql
+from pymysql.cursors import Cursor
 
 
 class Mslq:

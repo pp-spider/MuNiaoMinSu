@@ -1,10 +1,8 @@
 from flask import Flask, render_template, jsonify, request
-from pyecharts.charts import Line, Pie, Map, Bar
-from pyecharts import options as opts
-from pyecharts.commons.utils import JsCode
-import random
-from CommentNlp.valid_api import valid_data
+from Visualization.core.data_pro import *
 
+
+labels, comment_rate = get_sentiment_data()
 
 app = Flask(__name__)
 
@@ -14,17 +12,42 @@ def index():
     return render_template('homestay.html')
 
 
+@app.route('/prices')
+def prices():
+    resp = get_price_min_avg_max()
+    return_dict = {
+        'total': resp[0],
+        'max': resp[1],
+        'min': resp[2],
+        'avg': resp[3],
+
+    }
+    return return_dict
+
+
+@app.route('/sentiments')
+def sentiments():
+    # labels, comment_rate = get_sentiment_data()
+    return {"labels": labels, "comment_rate": comment_rate}
+
+
+
 @app.route('/chart1')
 def chart1():
-    chart1 = Line(init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
-    chart1.add_xaxis(['1月', '2月', '3月', '4月', '5月', '6月'])
-    chart1.add_yaxis('预订数', [120, 132, 101, 134, 90, 230])
-    chart1.add_yaxis('收益', [12000, 13200, 10100, 13400, 9000, 23000], yaxis_index=1)
-    chart1.extend_axis(yaxis=opts.AxisOpts(name='收益', type_='value', position='right'))
+    resp = get_price_range_count()
+    x_ = [str(i[0]) for i in resp]
+    y_ = [int(i[1]) for i in resp]
+
+    chart1 = Line(
+        init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
+    chart1.add_xaxis(x_)
+    chart1.add_yaxis('民宿数量', y_)
     chart1.set_global_opts(
-        title_opts=opts.TitleOpts(title='核心指标趋势'),
-        yaxis_opts=opts.AxisOpts(name='预订数'),
-        tooltip_opts=opts.TooltipOpts(trigger='axis', axis_pointer_type='cross')
+        title_opts=opts.TitleOpts(title='房价区间数量统计'),
+        tooltip_opts=opts.TooltipOpts(trigger='axis', axis_pointer_type='cross'),
+        legend_opts=opts.LegendOpts(pos_top="top", pos_left='right'),
+        xaxis_opts=opts.AxisOpts(name='价格/元'),
+        yaxis_opts=opts.AxisOpts(name='民宿数量')
     )
     chart1.set_series_opts(label_opts=opts.LabelOpts(is_show=False))
     return chart1.render_embed()
@@ -32,7 +55,8 @@ def chart1():
 
 @app.route('/chart2')
 def chart2():
-    chart2 = Pie(init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
+    chart2 = Pie(
+        init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
     chart2.add(
         '预订来源',
         [['线上平台', 55], ['线下渠道', 35], ['其他', 10]],
@@ -51,7 +75,7 @@ def chart2():
             }
         )
     )
-    chart2.set_global_opts(title_opts=opts.TitleOpts(title='预订来源分布'))
+    chart2.set_global_opts(title_opts=opts.TitleOpts(title='预订来源分布'), legend_opts=opts.LegendOpts(pos_top="top", pos_left='right'))
     chart2.set_series_opts(tooltip_opts=opts.TooltipOpts(trigger='item', formatter='{a} <br/>{b}: {c} ({d}%)'))
     chart2_html = chart2.render_embed()
     return chart2_html
@@ -59,7 +83,8 @@ def chart2():
 
 @app.route('/chart3')
 def chart3():
-    chart3 = Map(init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
+    chart3 = Map(
+        init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
     chart3.add(
         '客人来源',
         [['北京', 120], ['上海', 230], ['广州', 180], ['深圳', 150], ['成都', 100]],
@@ -67,7 +92,8 @@ def chart3():
     )
     chart3.set_global_opts(
         title_opts=opts.TitleOpts(title='客人地域分布'),
-        visualmap_opts=opts.VisualMapOpts(max_=200, is_piecewise=True)
+        visualmap_opts=opts.VisualMapOpts(max_=200, is_piecewise=True),
+        legend_opts=opts.LegendOpts(pos_top="top", pos_left='right'),
     )
     chart3.set_series_opts(label_opts=opts.LabelOpts(is_show=False))
     chart3_html = chart3.render_embed()
@@ -76,15 +102,44 @@ def chart3():
 
 @app.route('/chart4')
 def chart4():
+    # labels, comment_rate = get_sentiment_data()
+    total_comment = labels['positive'] + labels['negative'] + labels['neutral']
+    positive = round(labels['positive'] / total_comment * 100, 2)
+    negative = round(labels['negative'] / total_comment * 100, 2)
+    neutral = round(labels['neutral'] / total_comment * 100, 2)
     # 图表4: 评论情感分析柱状图
-    chart4 = Bar(init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
+    chart4 = Bar(
+        init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
     chart4.add_xaxis(['正面评价', '中性评价', '负面评价'])
-    chart4.add_yaxis('占比', [72, 18, 10])
+    chart4.add_yaxis('占比', [positive, neutral, negative])
     chart4.set_global_opts(
         title_opts=opts.TitleOpts(title='评论情感分析'),
-        yaxis_opts=opts.AxisOpts(name='百分比 (%)')
+        yaxis_opts=opts.AxisOpts(name='百分比 (%)'),
+        legend_opts=opts.LegendOpts(pos_top="top", pos_left='right')
     )
+    chart4.set_series_opts(label_opts=opts.LabelOpts(is_show=False))
     return chart4.render_embed()
+
+
+@app.route('/chart5')
+def chart5():
+    resp = get_price_range_count()
+    x_ = [str(i[0]) for i in resp]
+    y_ = [int(i[1]) for i in resp]
+
+    chart1 = Line(
+        init_opts=opts.InitOpts(width='800px', height='500px', is_horizontal_center=True, js_host='../static/'))
+    chart1.add_xaxis(x_)
+    chart1.add_yaxis('民宿数量', y_)
+    chart1.set_global_opts(
+        title_opts=opts.TitleOpts(title='房价区间数量统计'),
+        tooltip_opts=opts.TooltipOpts(trigger='axis', axis_pointer_type='cross'),
+        legend_opts=opts.LegendOpts(pos_top="top", pos_left='right'),
+        xaxis_opts=opts.AxisOpts(name='价格/元'),
+        yaxis_opts=opts.AxisOpts(name='民宿数量')
+    )
+    chart1.set_series_opts(label_opts=opts.LabelOpts(is_show=False))
+    return chart1.render_embed()
 
 
 @app.route('/analyze_sentiment', methods=["POST"])
@@ -98,4 +153,4 @@ def sentiment():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
