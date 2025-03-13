@@ -10,7 +10,9 @@ from pyecharts import options as opts
 import jieba
 from stylecloud import gen_stylecloud
 import re
+from PIL import Image
 import io
+
 
 mysql = Mslq()
 
@@ -118,7 +120,6 @@ def get_sentiment_data_multi_thread():
 
 
 def get_word_cloud(label):
-    img_io = io.BytesIO()
     conn = mysql.connect()
     cur: Cursor = conn.cursor()
     cur.execute(comment_label)
@@ -147,12 +148,16 @@ def get_word_cloud(label):
                    # background_color= 'black',
                    palette='cartocolors.diverging.Fall_4',
                    icon_name=f'fas fa-{picture_lable[str(label)]}',
-                   output_name=img_io,
+                   icon_dir=fr'F:\mu-niao-min-su\Visualization\icon-temp\{label}.png',
+                   output_name=fr'F:\mu-niao-min-su\Visualization\temp\{label}.png',
                    collocations=False
                    )
-    img_io.seek(0)
-    return img_io
+    # 从临时文件读取图像数据到内存
+    with open(fr'F:\mu-niao-min-su\Visualization\temp\{label}.png', "rb") as f:
+        image_bytes = f.read()
+
+    return io.BytesIO(image_bytes)
 
 
 if __name__ == '__main__':
-    print(get_word_cloud(3))
+    img = get_word_cloud(3)
