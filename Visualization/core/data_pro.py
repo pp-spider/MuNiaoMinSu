@@ -8,6 +8,9 @@ import threading
 from pyecharts.charts import WordCloud
 from pyecharts import options as opts
 import jieba
+from stylecloud import gen_stylecloud
+import re
+import io
 
 mysql = Mslq()
 
@@ -47,7 +50,6 @@ def get_sentiment_data():
     resp = cur.fetchall()
     cur.close()
     comment_rate = ''
-    comments = []
     labels = {
         'positive': 0,
         'negative': 0,
@@ -55,9 +57,8 @@ def get_sentiment_data():
     }
     for i in resp:
         comment_rate = i[1]
-        comments += json.loads(i[0])
         for text in json.loads(i[0]):
-            _, label = valid_data(text=text)
+            _, label, words = valid_data(text=text)
             if label == 0:
                 labels['negative'] += 1
             elif label == 1:
@@ -116,43 +117,42 @@ def get_sentiment_data_multi_thread():
     return labels, comment_rate
 
 
-def get_temp():
-    # 示例文本数据
-    text = "Python 词云生成示例，这是一个用于展示如何使用 pyecharts 创建词云的文本。"
+def get_word_cloud(label):
+    img_io = io.BytesIO()
+    conn = mysql.connect()
+    cur: Cursor = conn.cursor()
+    cur.execute(comment_label)
+    resp = cur.fetchall()
+    cur.close()
+    filtered_words = []
+    if label == 3:
+        for i in resp:
+            filtered_words += [i for i in json.loads(i[3]) if len(i) > 1]
+    else:
+        for i in resp:
+            if i[4] == label:
+                filtered_words += [i for i in json.loads(i[3]) if len(i) > 1]
 
-    # 使用 jieba 进行中文分词
-    words = jieba.lcut(text)
+    result = ' '.join(filtered_words)
 
-    # 统计词频
-    word_freq = {}
-    for word in words:
-        if len(word) > 1:  # 过滤单字词
-            word_freq[word] = word_freq.get(word, 0) + 1
+    picture_lable = {
+        '0': 'car',
+        '1': 'home',
+        '2': 'fire',
+        '3': 'plane'
+    }
 
-    # 将词频数据转换为 pyecharts 所需的格式
-    data = list(word_freq.items())
-
-    # 创建词云对象
-    wordcloud = (
-        WordCloud()
-        .add(
-            series_name="词云图",
-            data_pair=data,
-            word_size_range=[10, 50],  # 设置词的大小范围
-            shape="circle",  # 设置词云形状，如 "circle", "cardioid", "diamond" 等
-        )
-        .set_global_opts(
-            title_opts=opts.TitleOpts(
-                title="Python 词云示例",
-                title_textstyle_opts=opts.TextStyleOpts(font_size=24),
-            ),
-            tooltip_opts=opts.TooltipOpts(is_show=True),  # 启用提示框
-        )
-    )
-
-    # 渲染生成 HTML 文件
-    wordcloud.render("wordcloud.html")
+    gen_stylecloud(text=result,
+                   font_path='C:\\Windows\\Fonts\\simhei.ttf',
+                   # background_color= 'black',
+                   palette='cartocolors.diverging.Fall_4',
+                   icon_name=f'fas fa-{picture_lable[str(label)]}',
+                   output_name=img_io,
+                   collocations=False
+                   )
+    img_io.seek(0)
+    return img_io
 
 
 if __name__ == '__main__':
-    get_temp()
+    print(get_word_cloud(3))

@@ -1,8 +1,16 @@
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify, request, Response, send_file
 from Visualization.core.data_pro import *
-
+from pyecharts.charts import Bar, Line, Pie, Map
+import io
 
 labels, comment_rate = get_sentiment_data()
+
+# labels = {
+#         'positive': 0,
+#         'negative': 0,
+#         'neutral': 0
+#     }
+# comment_rate = 0
 
 app = Flask(__name__)
 
@@ -150,6 +158,12 @@ def sentiment():
     sentiment_ = ['negative', 'positive', 'neutral']
 
     return jsonify({'sentiment': sentiment_[sentiment], 'text': text})
+
+
+@app.route('/generate/<label>')
+def generate(label):
+    img_io = get_word_cloud(int(label))
+    return send_file(img_io, mimetype='image/png')
 
 
 if __name__ == '__main__':

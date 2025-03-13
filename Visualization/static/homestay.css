@@ -225,6 +225,15 @@ textarea {
     background-color: #c0392b;
 }
 
+#word_cloud_dashboard .chart-container {
+    height: 512px;
+    margin-top: 15px;
+    position: relative;
+    display: flex; /* 使用 Flexbox */
+    justify-content: center; /* 水平居中 */
+    align-items: center; /* 垂直居中 */
+}
+
 /*!* 加载动画 *!*/
 /*.loading-overlay {*/
 /*    position: fixed;*/

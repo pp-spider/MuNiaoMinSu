@@ -66,17 +66,18 @@ def text_to_vec(words: list, seq_len):
 
 def vaild(text: str, stop_words, seq_len):
     text = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text)).strip()
-    inputs = text_to_vec(process_words(text, stop_words), seq_len)
+    words = process_words(text, stop_words)
+    inputs = text_to_vec(words, seq_len)
     model.eval()
     with torch.no_grad():
         inputs = inputs.unsqueeze(0)
         outputs = model(inputs)
         _, predicted = torch.max(outputs, 1)
-    return text, predicted.item()
+    return text, predicted.item(), words
 
 
 
 def valid_data(text):
-    text, resp = vaild(text, stopwords, seq_len)
-    return text, resp
+    _, resp, words = vaild(text, stopwords, seq_len)
+    return text, resp, words
 
