@@ -224,13 +224,14 @@ def FangDongDetail(url):
 
 
 def start_page(citys):
-    sql_citys = 'select cname from homestay_new group by cname'
-    search_conn = msql.connect()
-    exisit_citys = msql.search(search_conn, sql_citys)
-    list_exisit_citys = []
-    for i in exisit_citys:
-        list_exisit_citys.append(i[0])
-    final_list = [i for i in citys if i not in list_exisit_citys]
+    # sql_citys = 'select cname from homestay_new group by cname'
+    # search_conn = msql.connect()
+    # exisit_citys = msql.search(search_conn, sql_citys)
+    # list_exisit_citys = []
+    # for i in exisit_citys:
+    #     list_exisit_citys.append(i[0])
+    # final_list = [i for i in citys if i not in list_exisit_citys]
+    final_list = citys
 
     conns = []
     for i in range(len(citys_split)):
@@ -316,6 +317,51 @@ def start_bad_comments(citys):
         i.join()
 
 
+def get_all_comments(hid, page, temp_list: list):
+    url = f'https://www.muniao.com/Home/GetMoreRaise?roomid={hid}&page={page}'
+    resp = session.get(url)
+    try:
+        data_json = resp.json()
+        nextpage = data_json['nextpage']
+        comment_list = data_json['list']
+        for i in comment_list:
+            pingyu = i['pingyu']
+            temp_list.append(pingyu)
+        if nextpage:
+            get_all_comments(hid, page+1, temp_list)
+        else:
+            return
+    except Exception as e:
+        return
+
+
+def comment_supplement():
+    hid_sql = """
+    SELECT
+        DISTINCT
+        hid
+    FROM homestay_new;
+    """
+    conn = msql.connect()
+    cur = conn.cursor()
+    cur.execute(hid_sql)
+    update_sql = """
+            UPDATE homestay_new
+            SET comment = %s
+            WHERE hid = %s
+            """
+    hids = [i[0] for i in cur.fetchall()]
+    for i in hids:
+        temp_list = []
+        get_all_comments(hid=i, page=1, temp_list=temp_list)
+        cur.execute(update_sql, (json.dumps(temp_list, ensure_ascii=False), i))
+        conn.commit()
+        print(f'{i} 更新成功')
+    cur.close()
+    conn.cursor()
+
+
+
 
 if __name__ == '__main__':
     # 当前日期和时间
@@ -324,8 +370,10 @@ if __name__ == '__main__':
     formatted_date = now.strftime("%Y-%m-%d")
     code = VaildCode()
     CheckLogin(code)
-    # start_page(list_city1)
-    start_bad_comments(list_city1)
+    comment_supplement()
+    # comment_supplement()
+    # start_page(list_city7901)
+    # start_bad_comments(list_city1)
 
 
 

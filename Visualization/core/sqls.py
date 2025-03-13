@@ -71,5 +71,5 @@ WHERE JSON_LENGTH(`comment`) != 0;
 comment_label = """
 SELECT
 	*
-FROM comment_label;
+FROM comment_label
 """

@@ -128,11 +128,11 @@ def get_word_cloud(label):
     filtered_words = []
     if label == 3:
         for i in resp:
-            filtered_words += [i for i in json.loads(i[3]) if len(i) > 1]
+            filtered_words += [i for i in json.loads(i[3])]
     else:
         for i in resp:
             if i[4] == label:
-                filtered_words += [i for i in json.loads(i[3]) if len(i) > 1]
+                filtered_words += [i for i in json.loads(i[3])]
 
     result = ' '.join(filtered_words)
 

@@ -154,10 +154,10 @@ def chart5():
 def sentiment():
     data = request.json
     comment = data.get('comment', '')
-    text, sentiment = valid_data(str(comment).strip())
+    text, sentiment, words = valid_data(str(comment).strip())
     sentiment_ = ['negative', 'positive', 'neutral']
 
-    return jsonify({'sentiment': sentiment_[sentiment], 'text': text})
+    return jsonify({'sentiment': sentiment_[sentiment], 'text': text, 'words': words})
 
 
 @app.route('/generate/<label>')
