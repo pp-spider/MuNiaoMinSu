@@ -88,6 +88,56 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
 
+    // 名宿类型指标
+    function updateTypeData(data) {
+        const room_type = document.getElementById('room_type')
+        const dataItems = room_type.querySelectorAll('.data-item')
+        dataItems.forEach((item, index) => {
+            item.querySelector('.data-value').textContent = data[index][1]+"￥"
+            item.querySelector('.data-label').textContent = data[index][0]
+        })
+    }
+
+    fetch('/roomtype')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok ' + response.statusText);
+            }
+            return response.json(); // 假设返回的是JSON格式
+        })
+        .then(data => {
+            console.log(data);
+            updateTypeData(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+
+
+    // 地图民宿分布
+    function updateMapData(data) {
+        const map_room = document.getElementById('map_room')
+        const dataItems = map_room.querySelectorAll('.data-item')
+        dataItems.forEach((item, index) => {
+            item.querySelector('.data-value').textContent = data[index][1]+"￥"
+            item.querySelector('.data-label').textContent = data[index][0]
+        })
+    }
+
+    fetch('/mapdistribution')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok ' + response.statusText);
+            }
+            return response.json(); // 假设返回的是JSON格式
+        })
+        .then(data => {
+            console.log(data);
+            updateMapData(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
 
 
     // 保存历史记录到 localStorage

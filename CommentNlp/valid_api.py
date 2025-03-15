@@ -2,7 +2,7 @@ import torch
 import numpy as np
 import jieba
 from gensim.models import Word2Vec
-from CommentNlp.configs import args
+from CommentNlp.configs import args_vaild
 from CommentNlp.models.model_code.bilstm_multi_attention import BiLSTMClassifier_Multi_Attention
 import re
 
@@ -22,19 +22,19 @@ def load_stopwords(stopwords_path):
 
 
 # 加载 Word2Vec 模型
-word2vec_model = Word2Vec.load(args['w2v_model'])
+word2vec_model = Word2Vec.load(args_vaild['w2v_model'])
 
 input_dim = word2vec_model.vector_size
-hidden_dim = args['hidden_dim']
-output_dim = args['output_dim']
-seq_len = args['sql_len']
+hidden_dim = args_vaild['hidden_dim']
+output_dim = args_vaild['output_dim']
+seq_len = args_vaild['sql_len']
 
 # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
 # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args_vaild['num_layers'])
 model.load_state_dict(torch.load(r'F:\mu-niao-min-su\CommentNlp\models\model_BILSTM_MULTI_ATTENTION_0.001_128_label_3_1_2025-03-08-23-08-07_32_cuda.pth'))
 
-stopwords = load_stopwords(args['stop_words'])
+stopwords = load_stopwords(args_vaild['stop_words'])
 
 
 def process_words(text: str,  stopwords: list):

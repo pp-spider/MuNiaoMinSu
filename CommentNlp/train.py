@@ -199,7 +199,7 @@ if __name__ == "__main__":
 
     # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
     # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    # model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model = BiLSTMClassifier_Bert_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    # model = BiLSTMClassifier_Bert_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
     # 训练模型
     train_model(train_loader, test_loader, model, epochs=args['epochs'], learning_rate=args['lr'])

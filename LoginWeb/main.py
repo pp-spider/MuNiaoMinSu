@@ -10,7 +10,9 @@ import json
 from ToMysql import Mslq
 import threading
 from datetime import datetime
+from threading import Lock
 
+mutex = Lock()
 
 session = requests.session()
 session.headers = {
@@ -25,7 +27,7 @@ list_city = ['beijing', 'shanghai', 'qinhuangdao', 'qingdao', 'chengdu', 'hangzh
              'guangzhou', 'nanjing', 'xian', 'sanya', 'shenzhen', 'weihai', 'wuhan', 'yantai', 'suzhou',
              'tianjin', 'changsha', 'xiamen'
              ]
-
+# benxi
 list_city1 = ['yinchuan', 'shizuishan', 'wuzhong', 'guyuan', 'zhongwei', 'wulumuqi', 'kelamayi', 'lasa', 'huhehaote',
               'baotou', 'wuhai', 'chifeng', 'tongliao', 'eerduosi', 'hulunbeier', 'bayannaoer', 'wulanchabu', 'nanning',
               'liuzhou', 'guilin', 'wuzhou', 'beihai', 'chongzuo', 'laibin', 'hezhou', 'yulin', 'baise', 'hechi', 'qinzhou',
@@ -56,8 +58,8 @@ list_city1 = ['yinchuan', 'shizuishan', 'wuzhong', 'guyuan', 'zhongwei', 'wulumu
 
 list_thread_index = [[0, 4], [4, 8], [8, 12], [12, 16], [16, 20]]
 
-xxx = int(len(list_city1) / 5)
-citys_split = [[0, xxx], [xxx, 2 * xxx], [2 * xxx, 3 * xxx], [3 * xxx, 4 * xxx], [4 * xxx, len(list_city1)]]
+xxx = int(len(list_city+list_city1) / 5)
+citys_split = [[0, xxx], [xxx, 2 * xxx], [2 * xxx, 3 * xxx], [3 * xxx, 4 * xxx], [4 * xxx, len(list_city+list_city1)]]
 
 msql = Mslq()
 
@@ -167,30 +169,56 @@ def RoomDetailData(city, id_, title_):
     return data
 
 
-def bad_comments(id_):
-    url = f'https://www.muniao.com/room/{id_}.html'
+def bad_comments(hid, page):
+    # url = f'https://www.muniao.com/room/{id_}.html'
+    # resp = session.get(url)
+    # Html = etree.HTML(resp.text)
+    # bad_comments = []
+    # try:
+    #     room_evaluate = Html.xpath('//*[@class="room_evaluate"]/li/div[2]/div[2]/text()')
+    #     socres = Html.xpath('//div[@class="w_fLeft f12"]/span[@class="red"]/text()')
+    #     ratings = [int(r) for r in socres]
+    #     # 计算每组4个评分的平均值
+    #     group_size = 4
+    #     average_ratings = []
+    #     for i in range(0, len(ratings), group_size):
+    #         group = ratings[i:i + group_size]
+    #         average = sum(group) / len(group)
+    #         average_ratings.append(average)
+    #     # 将评论和对应的平均评分组合
+    #     results = list(zip(room_evaluate, average_ratings))
+    #     for i in results:
+    #         if i[1] <= 3:
+    #             bad_comments.append(i[0])
+    #     return bad_comments
+    # except ZeroDivisionError:
+    #     return None
+
+    url = f'https://www.muniao.com/Home/GetMoreRaise?roomid={hid}&page={page}'
     resp = session.get(url)
-    Html = etree.HTML(resp.text)
-    bad_comments = []
     try:
-        room_evaluate = Html.xpath('//*[@class="room_evaluate"]/li/div[2]/div[2]/text()')
-        socres = Html.xpath('//div[@class="w_fLeft f12"]/span[@class="red"]/text()')
-        ratings = [int(r) for r in socres]
-        # 计算每组4个评分的平均值
-        group_size = 4
-        average_ratings = []
-        for i in range(0, len(ratings), group_size):
-            group = ratings[i:i + group_size]
-            average = sum(group) / len(group)
-            average_ratings.append(average)
-        # 将评论和对应的平均评分组合
-        results = list(zip(room_evaluate, average_ratings))
-        for i in results:
-            if i[1] <= 3:
-                bad_comments.append(i[0])
-        return bad_comments
-    except ZeroDivisionError:
-        return None
+        data_json = resp.json()
+        nextpage = data_json['nextpage']
+        comment_list = data_json['list']
+        for i in comment_list:
+            pingyu = i['pingyu']
+            zhuanghuang = i['zhuanghuang']
+            tupian = i['tupian']
+            weisheng = i['weisheng']
+            fuwu = i['fuwu']
+            with mutex:
+                if (zhuanghuang+tupian+weisheng+fuwu)/4 <= 3:
+                    with open('./Bad_Words1.txt', 'a', encoding='utf-8')as f:
+                        f.write(pingyu+"\n")
+                else:
+                    with open('./Good_Words1.txt', 'a', encoding='utf-8')as f:
+                        f.write(pingyu+"\n")
+        if nextpage:
+            bad_comments(hid, page + 1)
+        else:
+            return
+    except Exception as e:
+        return
 
 
 def FangDongDetail(url):
@@ -292,6 +320,7 @@ def start_master():
         i.join()
 
 
+
 def start_bad_comments(citys):
     def start(idx):
         for j in citys[idx[0]:idx[1]]:
@@ -300,12 +329,9 @@ def start_bad_comments(citys):
                 data_ids, data_titles = CityRoomList(j, k + 1)
                 print(
                     f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is crwaling,\tDetailList: {len(data_ids)}")
+                e_temp.append((j, k+1))
                 for i in range(len(data_ids)):
-                    comments = bad_comments(data_ids[i])
-                    if comments:
-                        with open('../CommentNlp/data/Bad_words.txt', 'a', encoding='utf-8')as f:
-                            for comment in comments:
-                                f.write(comment.strip()+'\n')
+                    bad_comments(data_ids[i], page=1)
                     time.sleep(random.uniform(1, 3))
 
     tasks = []
@@ -370,10 +396,15 @@ if __name__ == '__main__':
     formatted_date = now.strftime("%Y-%m-%d")
     code = VaildCode()
     CheckLogin(code)
-    comment_supplement()
     # comment_supplement()
     # start_page(list_city7901)
-    # start_bad_comments(list_city1)
+    e_temp = []
+    try:
+        start_bad_comments(list_city+list_city1)
+        print(e_temp)
+    except:
+        print(e_temp)
+
 
 
 

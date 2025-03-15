@@ -159,5 +159,41 @@ def get_word_cloud(label):
     return io.BytesIO(image_bytes)
 
 
+def get_room_type_rate():
+    conn = mysql.connect()
+    cur: Cursor = conn.cursor()
+    cur.execute(room_type_rate)
+    resp = cur.fetchall()
+    cur.close()
+    return [[i[0], i[1]] for i in resp]
+
+
+def get_pop_top_4_avg_price():
+    conn = mysql.connect()
+    cur: Cursor = conn.cursor()
+    cur.execute(pop_top_4_avg_price)
+    resp = cur.fetchall()
+    cur.close()
+    return [[i[0], i[2]] for i in resp]
+
+
+def get_room_map_data():
+    conn = mysql.connect()
+    cur: Cursor = conn.cursor()
+    cur.execute(map_room_data)
+    resp = cur.fetchall()
+    cur.close()
+    return [i for i in resp]
+
+
+def get_top_4_province_avg_price():
+    conn = mysql.connect()
+    cur: Cursor = conn.cursor()
+    cur.execute(top_4_province_avg_price)
+    resp = cur.fetchall()
+    cur.close()
+    return [[i[0], i[2]] for i in resp]
+
+
 if __name__ == '__main__':
-    img = get_word_cloud(3)
+    print(get_top_4_province_avg_price())

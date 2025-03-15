@@ -73,3 +73,69 @@ SELECT
 	*
 FROM comment_label
 """
+
+room_type_rate = """
+WITH tmp as (
+	SELECT
+		*
+	FROM(
+		SELECT
+			*,
+			JSON_LENGTH(`comment`) as comment_l,
+			round(hygiene_score*0.3+attitude_score*0.3+picture_matching_score*0.2+facilities_score*0.2, 2) AS complicated_score
+		FROM homestay_new
+	)t
+	ORDER BY complicated_score DESC , comment_l DESC
+	LIMIT 1000
+)
+SELECT
+	type,
+	count(*) as cnt,
+	concat(round(count(*)/1000*100, 2), "%") as rate
+FROM tmp
+GROUP BY type
+"""
+
+pop_top_4_avg_price = """
+WITH tmp as (
+	SELECT
+		*
+	FROM(
+		SELECT
+			*,
+			JSON_LENGTH(`comment`) as comment_l,
+			round(hygiene_score*0.3+attitude_score*0.3+picture_matching_score*0.2+facilities_score*0.2, 2) AS complicated_score
+		FROM homestay_new
+	)t
+	ORDER BY complicated_score DESC , comment_l DESC
+	LIMIT 1000
+)
+SELECT
+	type,
+	count(*) as cnt,
+	round(sum(price)/count(*),2) as avg_price,
+	concat(round(count(*)/1000*100, 2), "%") as rate
+FROM tmp
+GROUP BY type
+ORDER BY cnt DESC
+LIMIT 4
+"""
+
+map_room_data = """
+SELECT
+	province,
+	count(*) as cnt
+FROM homestay_new
+GROUP BY province
+"""
+
+top_4_province_avg_price = """
+SELECT
+	province,
+	COUNT(*) as cnt,
+	round(AVG(price), 2) as avg_price
+FROM homestay_new
+GROUP BY province
+ORDER BY cnt desc
+LIMIT 4
+"""
