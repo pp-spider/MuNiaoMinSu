@@ -120,15 +120,14 @@ def chart3():
 @app.route('/chart4')
 def chart4():
     # labels, comment_rate = get_sentiment_data()
-    total_comment = labels['positive'] + labels['negative'] + labels['neutral']
+    total_comment = labels['positive'] + labels['negative']
     positive = round(labels['positive'] / total_comment * 100, 2)
     negative = round(labels['negative'] / total_comment * 100, 2)
-    neutral = round(labels['neutral'] / total_comment * 100, 2)
     # 图表4: 评论情感分析柱状图
     chart4 = Bar(
         init_opts=opts.InitOpts(width='650px', height='330px', is_horizontal_center=True, js_host='../static/'))
-    chart4.add_xaxis(['正面评价', '中性评价', '负面评价'])
-    chart4.add_yaxis('占比', [positive, neutral, negative])
+    chart4.add_xaxis(['正面评价', '负面评价'])
+    chart4.add_yaxis('占比', [positive, negative])
     chart4.set_global_opts(
         title_opts=opts.TitleOpts(title='评论情感分析'),
         yaxis_opts=opts.AxisOpts(name='百分比 (%)'),
@@ -143,7 +142,7 @@ def sentiment():
     data = request.json
     comment = data.get('comment', '')
     text, sentiment, words = valid_data(str(comment).strip())
-    sentiment_ = ['negative', 'positive', 'neutral']
+    sentiment_ = ['negative', 'positive']
 
     return jsonify({'sentiment': sentiment_[sentiment], 'text': text, 'words': words})
 

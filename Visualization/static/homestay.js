@@ -62,12 +62,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const dataValues = sentiment_card.querySelectorAll('.data-value');
         const rate = data['comment_rate'];
         const labels = data['labels'];
-        const total_comment = labels['positive'] + labels['negative'] + labels['neutral'];
+        const total_comment = labels['positive'] + labels['negative'];
         const positive = (labels['positive'] / total_comment * 100).toFixed(2);
         const negative = (labels['negative'] / total_comment * 100).toFixed(2);
-        const neutral = (labels['neutral'] / total_comment * 100).toFixed(2);
-        dataValues[0].textContent = `${positive}%`;
-        dataValues[1].textContent = `${neutral}%`;
+        dataValues[0].textContent = `${total_comment}`;
+        dataValues[1].textContent = `${positive}%`;
         dataValues[2].textContent = `${negative}%`;
         dataValues[3].textContent = `${rate}`;
     }
@@ -272,12 +271,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (data.sentiment === 'positive') {
                     resultContent.innerHTML = `<p class="positive">情感分析结果：积极</p>`;
                     saveHistory(comment, '积极');
-                } else if (data.sentiment === 'negative') {
+                } else {
                     resultContent.innerHTML = `<p class="negative">情感分析结果：消极</p>`;
                     saveHistory(comment, '消极');
-                } else {
-                    resultContent.innerHTML = `<p class="neutral">情感分析结果：中性</p>`;
-                    saveHistory(comment, '中性');
                 }
                 // 保存历史记录并更新图表
                 displayHistory();

@@ -95,7 +95,7 @@ def valid_sql_data():
     sql = """
     SELECT
         comment
-    FROM homestay_new
+    FROM homestay
     WHERE JSON_LENGTH(`comment`)!=0
     """
     cursor.execute(sql)
@@ -126,12 +126,12 @@ if __name__ == '__main__':
     # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
     # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
     model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model.load_state_dict(torch.load('./models/model_BILSTM_MULTI_ATTENTION_0.001_128_label_2_1_2025-03-14-22-17-53_32_cuda.pth'))
+    model.load_state_dict(torch.load('./models/model_BILSTM_MULTI_ATTENTION_0.001_128_label_2_1_2025-03-15-22-43-22_32_cuda.pth'))
 
     stopwords = load_stopwords(args['stop_words'])
 
     # test_test_data()
 
-    # valid_data('太潮了房间被子不舒服')
+    # valid_data('真垃圾')
 
     valid_sql_data()

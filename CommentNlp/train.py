@@ -109,7 +109,7 @@ def create_dataloaders(train_file, test_file, word2vec_model, batch_size, seq_le
     return train_loader, test_loader
 
 
-def train_model(train_loader, test_loader, model, epochs, learning_rate, patience=5, delta=0.001):
+def train_model(train_loader, test_loader, model, epochs, learning_rate, patience=8, delta=0.001):
     # 定义损失函数和优化器
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=learning_rate)

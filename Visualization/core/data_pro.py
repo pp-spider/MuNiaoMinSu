@@ -55,7 +55,6 @@ def get_sentiment_data():
     labels = {
         'positive': 0,
         'negative': 0,
-        'neutral': 0
     }
     for i in resp:
         comment_rate = i[1]
@@ -65,8 +64,6 @@ def get_sentiment_data():
                 labels['negative'] += 1
             elif label == 1:
                 labels['positive'] += 1
-            else:
-                labels['neutral'] += 1
 
     return labels, comment_rate
 
@@ -126,7 +123,8 @@ def get_word_cloud(label):
     resp = cur.fetchall()
     cur.close()
     filtered_words = []
-    if label == 3:
+    # 总词云
+    if label == 2:
         for i in resp:
             filtered_words += [i for i in json.loads(i[3])]
     else:
@@ -139,8 +137,7 @@ def get_word_cloud(label):
     picture_lable = {
         '0': 'car',
         '1': 'home',
-        '2': 'fire',
-        '3': 'plane'
+        '2': 'plane'
     }
 
     gen_stylecloud(text=result,

@@ -8,7 +8,6 @@ import re
 
 
 label_dict = {
-    '2': '中性情绪',
     '1': '正面情绪',
     '0': '负面情绪'
 }
@@ -32,7 +31,7 @@ seq_len = args_vaild['sql_len']
 # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
 # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
 model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args_vaild['num_layers'])
-model.load_state_dict(torch.load(r'F:\mu-niao-min-su\CommentNlp\models\model_BILSTM_MULTI_ATTENTION_0.001_128_label_3_1_2025-03-08-23-08-07_32_cuda.pth'))
+model.load_state_dict(torch.load(r'F:\mu-niao-min-su\CommentNlp\models\model_BILSTM_MULTI_ATTENTION_0.001_128_label_2_1_2025-03-15-22-43-22_32_cuda.pth'))
 
 stopwords = load_stopwords(args_vaild['stop_words'])
 
