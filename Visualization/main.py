@@ -3,14 +3,7 @@ from Visualization.core.data_pro import *
 from pyecharts.charts import Bar, Line, Pie, Map
 import io
 
-labels, comment_rate = get_sentiment_data()
-
-# labels = {
-#         'positive': 0,
-#         'negative': 0,
-#         'neutral': 0
-#     }
-# comment_rate = 0
+labels, comment_rate = get_sentiment_data_()
 
 app = Flask(__name__)
 

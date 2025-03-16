@@ -69,6 +69,18 @@ FROM(
 WHERE JSON_LENGTH(`comment`) != 0;
 """
 
+
+sentiment_data_ = """
+SELECT
+	concat(round((SELECT
+		count(DISTINCT hid)
+	FROM homestay_new
+	WHERE JSON_LENGTH(`comment`)!=0
+		)/count(DISTINCT hid)*100, 2), '%')
+FROM homestay_new;
+"""
+
+
 comment_label = """
 SELECT
     DISTINCT hid,

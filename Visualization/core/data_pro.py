@@ -13,7 +13,6 @@ import re
 from PIL import Image
 import io
 
-
 mysql = Mslq()
 
 
@@ -64,6 +63,30 @@ def get_sentiment_data():
                 labels['negative'] += 1
             elif label == 1:
                 labels['positive'] += 1
+
+    return labels, comment_rate
+
+
+def get_sentiment_data_():
+    conn = mysql.connect()
+    cur: Cursor = conn.cursor()
+    cur.execute(sentiment_data_)
+    resp = cur.fetchall()
+    comment_rate = resp[0][0]
+
+    cur.execute(comment_label)
+    resp = cur.fetchall()
+
+    labels = {
+        'positive': 0,
+        'negative': 0,
+    }
+    for i in resp:
+        label = i[3]
+        if label == 0:
+            labels['negative'] += 1
+        else:
+            labels['positive'] += 1
 
     return labels, comment_rate
 
@@ -193,4 +216,4 @@ def get_top_4_province_avg_price():
 
 
 if __name__ == '__main__':
-    print(get_top_4_province_avg_price())
+    print(get_sentiment_data_())
