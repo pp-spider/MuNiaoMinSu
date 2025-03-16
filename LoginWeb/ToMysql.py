@@ -31,10 +31,25 @@ class Mslq:
             # 发生异常时回滚事务
             conn.rollback()
 
+    def write_manay(self, conn, datas, sql):
+        try:
+            cursor: Cursor = conn.cursor()
+            # 执行SQL语句
+            cursor.executemany(sql, datas)
+            # 提交事务
+            conn.commit()
+            print("数据插入成功")
+        except pymysql.MySQLError as e:
+            print(e)
+            # 发生异常时回滚事务
+            conn.rollback()
+
     def search(self, conn: pymysql.Connection, sql: str):
         with conn.cursor() as cursor:
             cursor.execute(sql)
             result = cursor.fetchall()
+        cursor.close()
+        conn.close()
         return result
 
     def close(self, conn):

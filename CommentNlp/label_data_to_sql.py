@@ -10,6 +10,13 @@ conn = mysql.connect()
 
 
 def label_data():
+    # 全量更新，清空表
+    cur = conn.cursor()
+    cur.execute("TRUNCATE TABLE comment_label;")
+    temp_truncate = cur.fetchall()
+    cur.close()
+    print(temp_truncate)
+
     sentiment_word_cloud = """
     SELECT
         `hid`,

@@ -25,7 +25,8 @@ provinces = {
         ["张家口", "zhangjiakou"],
         ["沧州", "cangzhou"],
         ["廊坊", "langfang"],
-        ["衡水", "hengshui"]
+        ["衡水", "hengshui"],
+        [""]
     ],
     "山西省": [
         ["太原", "taiyuan"],
@@ -65,7 +66,10 @@ provinces = {
         ["阜新", "fuxin"],
         ["辽阳", "liaoyang"],
         ["盘锦", "panjin"],
-        ["铁岭", "tieling"]
+        ["铁岭", "tieling"],
+        ["朝阳", "chaoyang"],
+        ["葫芦岛", "vhuludao"],
+
     ],
     "吉林省": [
         ["长春", "changchun"],
@@ -484,7 +488,7 @@ for i in resp:
         conn.commit()
         print(province, city, i[0])
     except TypeError:
-        print(province, city, i[0])
+        print(i[0])
         continue
 cur.close()
 conn.close()
