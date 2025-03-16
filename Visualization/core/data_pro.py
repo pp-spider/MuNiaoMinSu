@@ -126,11 +126,11 @@ def get_word_cloud(label):
     # 总词云
     if label == 2:
         for i in resp:
-            filtered_words += [i for i in json.loads(i[3])]
+            filtered_words += [i for i in json.loads(i[2])]
     else:
         for i in resp:
-            if i[4] == label:
-                filtered_words += [i for i in json.loads(i[3])]
+            if i[3] == label:
+                filtered_words += [i for i in json.loads(i[2])]
 
     result = ' '.join(filtered_words)
 

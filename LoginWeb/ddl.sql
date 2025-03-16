@@ -1,6 +1,8 @@
 DROP TABLE if EXISTS homestay_new;
 CREATE TABLE homestay_new(
 	hid INT COMMENT '民宿ID',
+	province VARCHAR(255) COMMENT '省份名称',
+	city VARCHAR(255) COMMENT '城市名称',
 	cname VARCHAR(20) COMMENT '所在城市名称',
 	`name` VARCHAR(200) COMMENT '民宿名称',
 	position VARCHAR(50) COMMENT '所在位置',
@@ -30,7 +32,8 @@ CREATE TABLE homestay_new(
 	installation JSON COMMENT '房子内部设施',
 	`comment` JSON COMMENT '民宿评论',
 	created VARCHAR(200) COMMENT '入库日期'
-);
+)COMMENT '民宿表';
+
 
 DROP TABLE IF EXISTS room_master_new;
 CREATE TABLE room_master_new(
@@ -41,5 +44,14 @@ CREATE TABLE room_master_new(
 	reciveOrder_ration FLOAT,
 	hids JSON,
 	created VARCHAR(200) COMMENT '入库日期'
-);
+) COMMENT '房东表';
 
+DROP TABLE IF EXISTS comment_label;
+CREATE TABLE IF NOT EXISTS comment_label(
+	`id` INT AUTO_INCREMENT PRIMARY KEY,
+  `hid` INT COMMENT '民宿id',
+	`comment` TEXT COMMENT '评论',
+	`comment_words` TEXT COMMENT '评论分词',
+	`label` INT COMMENT '评论情感标签',
+	`created` VARCHAR(255) COMMENT '创建时间'
+)COMMENT '评论情感分析表' ;

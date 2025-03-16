@@ -11,6 +11,7 @@ from ToMysql import Mslq
 import threading
 from datetime import datetime
 from threading import Lock
+from LoginWeb.add_province import get_pro_city
 
 mutex = Lock()
 
@@ -124,6 +125,12 @@ def CityRoomList(city, page):
 
 
 def RoomDetailData(city, id_, title_):
+    # 获取省份和城市中文名称
+    try:
+        city_name, province = get_pro_city(city)
+    except Exception as e:
+        print("Error: ", city, id_)
+
     url = f'https://www.muniao.com/room/{id_}.html'
     resp = session.get(url)
     Html = etree.HTML(resp.text)
@@ -135,7 +142,7 @@ def RoomDetailData(city, id_, title_):
     roomTypes_data = roomTypes[0:8]
     roomTypes_orders = roomTypes[8:]
     room_maintt = Html.xpath('//*[@id="ptss"]/li/span[2]/text()')
-    room_evaluate = Html.xpath('//*[@class="room_evaluate"]/li/div[2]/div[2]/text()')
+    # room_evaluate = Html.xpath('//*[@class="room_evaluate"]/li/div[2]/div[2]/text()')
     room_near = Html.xpath('//*[@id="room_near"]/div[2]/text()')
     surrounding_facilities = room_near[0]
     bus_line = room_near[1]
@@ -156,7 +163,7 @@ def RoomDetailData(city, id_, title_):
         good_rat = '-1'
         socres = ['-1', '-1', '-1', '-1']
         total_score = '-1'
-    data = [id_, city, title_, room_position, url, price, good_rat, total_score] + socres + roomTypes_data
+    data = [id_, province, city_name, city, title_, room_position, url, price, good_rat, total_score] + socres + roomTypes_data
     data.append(surrounding_facilities)
     data.append(bus_line)
     data.append(room_comments_num)
@@ -165,6 +172,9 @@ def RoomDetailData(city, id_, title_):
     data.append(room_master_comment_num)
     data.append(json.dumps(roomTypes_orders))
     data.append(json.dumps(room_maintt))
+    # 递归获取所有评论
+    room_evaluate = []
+    get_all_comments(hid=id_, page=1, temp_list=room_evaluate)
     data.append(json.dumps(room_evaluate))
     return data
 
@@ -266,8 +276,8 @@ def start_page(citys):
         conns.append(msql.connect())
 
     def start(idx, conn):
-        sql = "INSERT INTO homestay_new (hid,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment, created) VALUES" \
-              " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        sql = "INSERT INTO homestay_new (hid,province,city,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment, created) VALUES" \
+              " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
         for j in final_list[idx[0]:idx[1]]:
             totalpage = getTotalPage(j)
             for k in range(totalpage):
@@ -397,13 +407,13 @@ if __name__ == '__main__':
     code = VaildCode()
     CheckLogin(code)
     # comment_supplement()
-    # start_page(list_city7901)
-    e_temp = []
-    try:
-        start_bad_comments(list_city+list_city1)
-        print(e_temp)
-    except:
-        print(e_temp)
+    start_page(list_city+list_city1)
+    # e_temp = []
+    # try:
+    #     start_bad_comments(list_city+list_city1)
+    #     print(e_temp)
+    # except:
+    #     print(e_temp)
 
 
 

@@ -24,7 +24,7 @@ SELECT
 	COUNT(1) AS cnt	
 FROM(
 	SELECT
-		*,
+	    DISTINCT hid,
 		CASE 
 			WHEN price<=100 THEN 100
 			WHEN 100<price AND price<=500 THEN 500
@@ -58,6 +58,7 @@ SELECT
 	concat(round((c_v / c_iv)*100, 2), '%') as comment_rate
 FROM(
 	SELECT
+	    DISTINCT  hid,
 		`name`,
 		cname,
 		SUM(case when JSON_LENGTH(`comment`) != 0 THEN 1 ELSE 0 END) over() as c_v, 
@@ -70,7 +71,11 @@ WHERE JSON_LENGTH(`comment`) != 0;
 
 comment_label = """
 SELECT
-	*
+    DISTINCT hid,
+    `comment`,
+    comment_words,
+    label,
+    created
 FROM comment_label
 """
 
@@ -80,7 +85,8 @@ WITH tmp as (
 		*
 	FROM(
 		SELECT
-			*,
+		    DISTINCT hid,
+			type,
 			JSON_LENGTH(`comment`) as comment_l,
 			round(hygiene_score*0.3+attitude_score*0.3+picture_matching_score*0.2+facilities_score*0.2, 2) AS complicated_score
 		FROM homestay_new
@@ -97,12 +103,14 @@ GROUP BY type
 """
 
 pop_top_4_avg_price = """
-WITH tmp as (
+WITH `tmp` as (
 	SELECT
 		*
 	FROM(
 		SELECT
-			*,
+		  DISTINCT hid,
+			type,
+			price,
 			JSON_LENGTH(`comment`) as comment_l,
 			round(hygiene_score*0.3+attitude_score*0.3+picture_matching_score*0.2+facilities_score*0.2, 2) AS complicated_score
 		FROM homestay_new
@@ -125,7 +133,12 @@ map_room_data = """
 SELECT
 	province,
 	count(*) as cnt
-FROM homestay_new
+FROM(
+	SELECT
+		DISTINCT hid,
+		province
+	FROM homestay_new
+)t
 GROUP BY province
 """
 
@@ -134,7 +147,13 @@ SELECT
 	province,
 	COUNT(*) as cnt,
 	round(AVG(price), 2) as avg_price
-FROM homestay_new
+FROM(
+	SELECT
+		DISTINCT hid,
+		province,
+		price
+	FROM homestay_new
+)t
 GROUP BY province
 ORDER BY cnt desc
 LIMIT 4

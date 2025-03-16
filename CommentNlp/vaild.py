@@ -63,12 +63,12 @@ def load_stopwords(stopwords_path):
 
 
 def test_test_data():
-    datas = pd.read_csv('./data13/test_data.csv')
+    datas = pd.read_csv('./data16/test_data.csv')
     count = 0
     point = 0
     label_0 = {'0': 0, '1': 0, '2': 0}
     label_1 = {'0': 0, '1': 0, '2': 0}
-    label_2 = {'0': 0, '1': 0, '2': 0}
+    # label_2 = {'0': 0, '1': 0, '2': 0}
     for i in range(datas.shape[0]):
         text = datas.iloc[i, 0]
         label = datas.iloc[i, 2]
@@ -79,13 +79,13 @@ def test_test_data():
             label_0[str(resp)] += 1
         if label == 1:
             label_1[str(resp)] += 1
-        if label == 2:
-            label_2[str(resp)] += 1
+        # if label == 2:
+        #     label_2[str(resp)] += 1
         count += 1
     print(f"准确率：{point / count: .2f}")
     print("标签0：{0} 准确率：{1}".format(label_0, label_0['0'] / sum(label_0.values())))
     print("标签1：{0} 准确率：{1}".format(label_1, label_1['1'] / sum(label_1.values())))
-    print("标签2：{0} 准确率：{1}".format(label_2, label_2['2'] / sum(label_2.values())))
+    # print("标签2：{0} 准确率：{1}".format(label_2, label_2['2'] / sum(label_2.values())))
 
 
 def valid_sql_data():
@@ -130,8 +130,8 @@ if __name__ == '__main__':
 
     stopwords = load_stopwords(args['stop_words'])
 
-    # test_test_data()
+    test_test_data()
 
     # valid_data('真垃圾')
 
-    valid_sql_data()
+    # valid_sql_data()
