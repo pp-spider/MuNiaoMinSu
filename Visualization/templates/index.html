@@ -22,12 +22,15 @@
         </div>
         <div class="menu">
             <div class="menu-item active" data-view="overview">
+                <i>📊</i>
                 <span>数据概览</span>
             </div>
             <div class="menu-item" data-view="word_cloud">
+                <i>💬</i>
                 <span>词云情感</span>
             </div>
             <div class="menu-item" data-view="sentiment">
+                <i>🤖</i>
                 <span>评论情感分析</span>
             </div>
         </div>
@@ -184,11 +187,66 @@
                 <div class="chat-messages" id="chatMessages">
                     <!-- 聊天消息将在这里动态添加 -->
                 </div>
-                <div class="chat-input">
-                    <textarea id="messageInput" placeholder="输入消息..."></textarea>
-                    <button id="sendButton">发送</button>
+                <div class="message-input">
+                    <button class="example-button" id="example-button">示例</button>
+                    <input type="text" placeholder="输入消息..." id="message-input">
+                    <button id="send-button">发送</button>
                 </div>
             </div>
+
+            <!-- 分词展示、模型选择和模型信息可视化 -->
+            <div class="analysis-panel">
+                <!-- 分词展示 -->
+                <div class="panel-card word-segmentation">
+                    <div class="panel-header">
+                        <span>分词展示</span>
+                    </div>
+                    <div class="panel-content" id="word-segmentation-content">
+                        <!-- 分词结果将在这里动态显示 -->
+                    </div>
+                </div>
+
+                <!-- 模型选择 -->
+                <div class="panel-card model-selection">
+                    <div class="panel-header">
+                        <span>模型选择</span>
+                    </div>
+                    <div class="panel-content">
+                        <select id="model-select">
+                            <option value="bilstma">BiLSTM+Multi_ATTENTION 模型</option>
+                            <option value="bilstmb">BiLSTM+BERT+Multi_ATTENTION 模型</option>
+                            <option value="bilstm">BiLSTM 模型</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 模型信息可视化 -->
+                <div class="panel-card model-visualization">
+                    <div class="panel-header">
+                        <span>模型信息可视化</span>
+                    </div>
+                    <div class="panel-content">
+                        <div class="model-stats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="accuracy-value">92.5%</div>
+                                <div class="stat-label">准确率</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="recall-value">88.3%</div>
+                                <div class="stat-label">召回率</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="f1-value">90.2%</div>
+                                <div class="stat-label">F1 分数</div>
+                            </div>
+                        </div>
+                        <div class="chart-container" id="model-chart">
+                            模型性能对比图表将在这里显示
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </main>
 

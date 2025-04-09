@@ -24,6 +24,7 @@ def load_stopwords(stopwords_path):
 # 3. 分词并去除停用词
 def preprocess_text(text, stopwords):
     try:
+        # 匹配中文汉字
         text = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text))
         # 使用jieba进行分词
         words = jieba.lcut(text)
@@ -35,11 +36,26 @@ def preprocess_text(text, stopwords):
     return filtered_words
 
 
+def preprocess_text_1(text, stopwords):
+    try:
+        # 匹配中文汉字
+        text = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text))
+        # 使用jieba进行分词
+        words = jieba.lcut(text)
+        # 去除停用词
+        filtered_words = [word for word in words if word not in stopwords and word.strip()]
+    except AttributeError:
+        print(text)
+        return []
+    return ''.join(filtered_words)
+
+
 # 4. 构建数据集
 def build_dataset(data, stopwords):
     # 对每条评论进行分词和去停用词
     data = data.dropna(subset=['review'])
     data['words'] = data['review'].apply(lambda x: preprocess_text(x, stopwords))
+    data['review'] = data['review'].apply(lambda x: preprocess_text_1(x, stopwords))
     return data
 
 
@@ -76,7 +92,7 @@ def split_train_test(data, test_size=0.2, random_state=42):
 # 主程序
 if __name__ == "__main__":
     # 文件路径
-    csv_file_path = '../../data16/total_words.csv'  # 替换为你的CSV文件路径
+    csv_file_path = '../../data18/total_words.csv'  # 替换为你的CSV文件路径
     stopwords_path = '../../stopwords-master/hit_stopwords.txt'  # 替换为你的停用词文件路径
 
     # 加载数据和停用词
@@ -104,9 +120,9 @@ if __name__ == "__main__":
     print("训练集标签形状:", y_train.shape)
     print("测试集标签形状:", y_test.shape)
     # 保存词向量模型
-    word2vec_model.save("../../data16/word2vec_model.bin")
+    word2vec_model.save("../../data18/word2vec_model.bin")
 
     train_data = pd.DataFrame({'review': data['review'][y_train.index], 'words': data['words'][y_train.index], 'label': y_train})
     test_data = pd.DataFrame({'review': data['review'][y_test.index], 'words': data['words'][y_test.index], 'label': y_test})
-    train_data.to_csv("../../data16/train_data.csv", index=False, encoding='utf-8')
-    test_data.to_csv("../../data16/test_data.csv", index=False, encoding='utf-8')
+    train_data.to_csv("../../data18/train_data.csv", index=False, encoding='utf-8')
+    test_data.to_csv("../../data18/test_data.csv", index=False, encoding='utf-8')

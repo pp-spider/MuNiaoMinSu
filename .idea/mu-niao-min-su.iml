@@ -12,7 +12,6 @@
         <option value="$MODULE_DIR$/VaildatePicture" />
         <option value="$MODULE_DIR$/LoginWeb" />
         <option value="$MODULE_DIR$/CommentNlp/utils" />
-        <option value="$MODULE_DIR$/CommentNlp/models" />
         <option value="$MODULE_DIR$/CommentNlp" />
         <option value="$MODULE_DIR$/Visualization" />
       </list>

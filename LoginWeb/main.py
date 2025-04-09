@@ -232,17 +232,17 @@ def bad_comments(hid, page):
         nextpage = data_json['nextpage']
         comment_list = data_json['list']
         for i in comment_list:
-            pingyu = i['pingyu']
+            pingyu = i['pingyu'].replace('\n', ',')
             zhuanghuang = i['zhuanghuang']
             tupian = i['tupian']
             weisheng = i['weisheng']
             fuwu = i['fuwu']
             with mutex:
                 if (zhuanghuang + tupian + weisheng + fuwu) / 4 <= 3:
-                    with open('./Bad_Words1.txt', 'a', encoding='utf-8') as f:
+                    with open('./Bad_Words2.txt', 'a', encoding='utf-8') as f:
                         f.write(pingyu + "\n")
                 else:
-                    with open('./Good_Words1.txt', 'a', encoding='utf-8') as f:
+                    with open('./Good_Words2.txt', 'a', encoding='utf-8') as f:
                         f.write(pingyu + "\n")
         if nextpage:
             bad_comments(hid, page + 1)
@@ -465,11 +465,11 @@ if __name__ == '__main__':
     code = VaildCode()
     CheckLogin(code)
     # comment_supplement()
-    start_page(list_city + list_city1)
+    # start_page(list_city + list_city1)
 
-    # e_temp = []
-    # try:
-    #     start_bad_comments(list_city+list_city1)
-    #     print(e_temp)
-    # except:
-    #     print(e_temp)
+    e_temp = []
+    try:
+        start_bad_comments(list_city+list_city1)
+        print(e_temp)
+    except:
+        print(e_temp)

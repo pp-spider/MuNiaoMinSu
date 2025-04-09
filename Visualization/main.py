@@ -10,7 +10,7 @@ app = Flask(__name__)
 
 @app.route('/')
 def index():
-    return render_template('homestay.html')
+    return render_template('index.html')
 
 
 @app.route('/prices')
@@ -134,7 +134,9 @@ def chart4():
 def sentiment():
     data = request.json
     comment = data.get('comment', '')
-    text, sentiment, words = valid_data(str(comment).strip())
+    model = data.get('model', '')
+    print(data)
+    text, sentiment, words = valid_data(str(comment).strip(), model)
     sentiment_ = ['negative', 'positive']
 
     return jsonify({'sentiment': sentiment_[sentiment], 'text': text, 'words': words})

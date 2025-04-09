@@ -9,6 +9,8 @@ import random
 import json
 from configs import args
 from datetime import datetime
+from torchmetrics import Precision, Recall, F1Score, AUROC
+from sklearn.metrics import roc_auc_score, confusion_matrix
 from models.model_code.bilstm import BiLSTMClassifier
 from models.model_code.bilstm_attention import BiLSTMClassifier_Attention
 from models.model_code.bilstm_multi_attention import BiLSTMClassifier_Multi_Attention
@@ -119,6 +121,12 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate, patienc
     # 初始化早停法
     early_stopping = EarlyStopping(patience=patience, delta=delta, path=f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{args["batch_size"]}_{device}.pth')
 
+    # 初始化指标计算工具
+    precision_metric = Precision(task="binary", num_classes=2).to(device)
+    recall_metric = Recall(task="binary", num_classes=2).to(device)
+    f1_metric = F1Score(task="binary", num_classes=2).to(device)
+    auroc_metric = AUROC(task="binary")
+
     # 训练模型
     acc = 0
     for epoch in range(epochs):
@@ -126,6 +134,12 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate, patienc
         total_loss = 0
         train_correct = 0
         train_total = 0
+
+        train_precisions = []
+        train_recalls = []
+        train_f1s = []
+        train_aurocs = []
+
         for batch in train_loader:
             inputs, labels = batch
             inputs, labels = inputs.to(device), labels.to(device)
@@ -143,14 +157,48 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate, patienc
             train_total += labels.size(0)
             train_correct += (predicted == labels).sum().item()
 
+            # 计算精确率、召回率、F1分数
+            precision = precision_metric(predicted, labels)
+            recall = recall_metric(predicted, labels)
+            f1 = f1_metric(predicted, labels)
+
+            train_precisions.append(precision.item())
+            train_recalls.append(recall.item())
+            train_f1s.append(f1.item())
+
+            # 计算AUC-ROC
+            probs = torch.nn.functional.softmax(outputs, dim=1)[:, 1]
+            auroc = auroc_metric(probs.cpu(), labels.cpu())
+            train_aurocs.append(auroc.item())
+
+
         train_avg_loss = total_loss / len(train_loader)
         train_accuracy = 100 * train_correct / train_total
-        print(f"Epoch {epoch + 1}/{epochs}, Loss: {train_avg_loss}, Accuracy: {train_accuracy:.2f}%")
+
+        train_avg_precision = np.mean(train_precisions)
+        train_avg_recall = np.mean(train_recalls)
+        train_avg_f1 = np.mean(train_f1s)
+        train_avg_auroc = np.mean(train_aurocs)
+
+        print(
+            f"Epoch {epoch + 1}/{epochs}, Loss: {train_avg_loss}, Accuracy: {train_accuracy:.2f}%, Precision: {train_avg_precision:.4f}, Recall: {train_avg_recall:.4f}, F1: {train_avg_f1:.4f}, AUC-ROC: {train_avg_auroc:.4f}")
+        # print(f"Epoch {epoch + 1}/{epochs}, Loss: {train_avg_loss}, Accuracy: {train_accuracy:.2f}%")
 
         # 在测试集上评估模型
         model.eval()
         test_correct = 0
         test_total = 0
+
+        test_precisions = []
+        test_recalls = []
+        test_f1s = []
+        test_aurocs = []
+        all_test_probs = []
+        all_test_labels = []
+
+        test_preds = []
+        test_labels = []
+
         with torch.no_grad():
             for batch in test_loader:
                 inputs, labels = batch
@@ -162,11 +210,39 @@ def train_model(train_loader, test_loader, model, epochs, learning_rate, patienc
                 test_total += labels.size(0)
                 test_correct += (predicted == labels).sum().item()
 
+                # 计算精确率、召回率、F1分数
+                precision = precision_metric(predicted, labels)
+                recall = recall_metric(predicted, labels)
+                f1 = f1_metric(predicted, labels)
+
+                test_precisions.append(precision.item())
+                test_recalls.append(recall.item())
+                test_f1s.append(f1.item())
+
+                # 计算AUC-ROC
+                probs = torch.nn.functional.softmax(outputs, dim=1)[:, 1]
+                all_test_probs.extend(probs.cpu().numpy())
+                all_test_labels.extend(labels.cpu().numpy())
+
+                # 记录预测值和真实值
+                test_preds.extend(predicted.cpu().numpy())
+                test_labels.extend(labels.cpu().numpy())
+
         test_accuracy = 100 * test_correct / test_total
+
+        test_avg_precision = np.mean(test_precisions)
+        test_avg_recall = np.mean(test_recalls)
+        test_avg_f1 = np.mean(test_f1s)
+        test_avg_auroc = roc_auc_score(all_test_labels, all_test_probs)
+
         # if test_accuracy > acc:
         #     acc = test_accuracy
         #     torch.save(model.state_dict(), f'models/model_{model.get_name()}_{args["lr"]}_{args["hidden_dim"]}_label_{args["output_dim"]}_{args["num_layers"]}_{formatted_date}_{args["batch_size"]}_{device}.pth')
-        print(f"Test Accuracy: {test_accuracy:.2f}%")
+        test_conf_matrix = confusion_matrix(test_labels, test_preds)
+        print(
+            f"Test Accuracy: {test_accuracy:.2f}%, Precision: {test_avg_precision:.4f}, Recall: {test_avg_recall:.4f}, F1: {test_avg_f1:.4f}, AUC-ROC: {test_avg_auroc:.4f}")
+        print(f"Test Confusion Matrix:\n{test_conf_matrix}")
+        # print(f"Test Accuracy: {test_accuracy:.2f}%")
 
         # 调用早停法
         early_stopping(test_accuracy, model)
@@ -197,9 +273,8 @@ if __name__ == "__main__":
     hidden_dim = args['hidden_dim']
     output_dim = args['output_dim']
 
-    # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
     # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    # model = BiLSTMClassifier_Bert_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    # 训练模型
+    # model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    # 训练模型/
     train_model(train_loader, test_loader, model, epochs=args['epochs'], learning_rate=args['lr'])

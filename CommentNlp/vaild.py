@@ -6,13 +6,13 @@ from configs import args
 from models.model_code.bilstm import BiLSTMClassifier
 from models.model_code.bilstm_attention import BiLSTMClassifier_Attention
 from models.model_code.bilstm_multi_attention import BiLSTMClassifier_Multi_Attention
+from models.model_code.bilstm_bert_multi_attention import BiLSTMClassifier_Bert_Multi_Attention
 import pandas as pd
 import re
 from LoginWeb.ToMysql import Mslq
 import json
 
 label_dict = {
-    '2': '中性情绪',
     '1': '正面情绪',
     '0': '负面情绪'
 }
@@ -21,7 +21,7 @@ label_dict = {
 def process_words(text: str,  stopwords: list):
     words = jieba.lcut(text)
     filtered_words = [word for word in words if word not in stopwords and word.strip()]
-    return filtered_words
+    return ''.join(filtered_words), filtered_words
 
 
 def text_to_vec(words: list, seq_len):
@@ -46,12 +46,16 @@ def text_to_vec(words: list, seq_len):
 
 
 def vaild(text: str, stop_words, seq_len):
-    text = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text)).strip()
-    inputs = text_to_vec(process_words(text, stop_words), seq_len)
+    text_ = ''.join(re.findall(r'[\u4e00 -\u9fa5]', text)).strip()
+    text_, words = process_words(text_, stop_words)
+    inputs = text_to_vec(words, seq_len)
     model.eval()
     with torch.no_grad():
         inputs = inputs.unsqueeze(0)
-        outputs = model(inputs)
+        if 'BERT' in model.get_name():
+            outputs = model([text_], inputs)
+        else:
+            outputs = model(inputs)
         _, predicted = torch.max(outputs, 1)
     return text, predicted.item()
 
@@ -63,29 +67,29 @@ def load_stopwords(stopwords_path):
 
 
 def test_test_data():
-    datas = pd.read_csv('./data16/test_data.csv')
+    datas = pd.read_csv('./data18/test_data.csv')
     count = 0
     point = 0
-    label_0 = {'0': 0, '1': 0, '2': 0}
-    label_1 = {'0': 0, '1': 0, '2': 0}
-    # label_2 = {'0': 0, '1': 0, '2': 0}
+    label_0 = {'0': 0, '1': 0}
+    label_1 = {'0': 0, '1': 0}
     for i in range(datas.shape[0]):
         text = datas.iloc[i, 0]
         label = datas.iloc[i, 2]
+        # label = datas.iloc[i, 1]
         _, resp = vaild(text, stopwords, seq_len)
         if resp == label:
             point += 1
+        else:
+            if label == 0:
+                print(text)
         if label == 0:
             label_0[str(resp)] += 1
         if label == 1:
             label_1[str(resp)] += 1
-        # if label == 2:
-        #     label_2[str(resp)] += 1
         count += 1
     print(f"准确率：{point / count: .2f}")
     print("标签0：{0} 准确率：{1}".format(label_0, label_0['0'] / sum(label_0.values())))
     print("标签1：{0} 准确率：{1}".format(label_1, label_1['1'] / sum(label_1.values())))
-    # print("标签2：{0} 准确率：{1}".format(label_2, label_2['2'] / sum(label_2.values())))
 
 
 def valid_sql_data():
@@ -125,13 +129,14 @@ if __name__ == '__main__':
 
     # model = BiLSTMClassifier(input_dim, hidden_dim, output_dim, args['num_layers'])
     # model = BiLSTMClassifier_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
-    model.load_state_dict(torch.load('./models/model_BILSTM_MULTI_ATTENTION_0.001_128_label_2_1_2025-03-15-22-43-22_32_cuda.pth'))
+    # model = BiLSTMClassifier_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model = BiLSTMClassifier_Bert_Multi_Attention(input_dim, hidden_dim, output_dim, args['num_layers'])
+    model.load_state_dict(torch.load('./models/model_BILSTM_BERT_MULTI_ATTENTION_0.001_128_label_2_1_2025-04-09-22-10-22_32_cuda.pth'))
 
     stopwords = load_stopwords(args['stop_words'])
 
-    test_test_data()
+    # test_test_data()
 
-    # valid_data('真垃圾')
+    valid_data('很方便，距离游乐园北门很静，到北门不开，所以很安静。到动物园和游乐园其他门也很方便，网约车都很方便。房间相当宽敞，干净，封闭小区，也很安全。')
 
     # valid_sql_data()

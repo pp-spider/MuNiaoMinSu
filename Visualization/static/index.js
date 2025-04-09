@@ -5,11 +5,39 @@ document.addEventListener('DOMContentLoaded', function() {
     const sentiment_dashboard = document.getElementById('sentiment_dashboard');
     const mainContents = document.querySelectorAll(".main-content");
     const chatMessages = document.getElementById('chatMessages');
-    const messageInput = document.getElementById('messageInput');
-    const sendButton = document.getElementById('sendButton');
+    const messageInput = document.getElementById('message-input');
+    const sendButton = document.getElementById('send-button');
+    const exampleButton = document.getElementById('example-button');
+    const modelSelect = document.getElementById('model-select');
+    const wordSegmentationContent = document.getElementById('word-segmentation-content');
+    const accuracyValue = document.getElementById('accuracy-value');
+    const recallValue = document.getElementById('recall-value');
+    const f1Value = document.getElementById('f1-value');
+    const modelChart = document.getElementById('model-chart');
     // const dashboard = document.getElementById('dashboard');
     // const loadingOverlay = document.getElementById('loadingOverlay');
 
+    // 模型性能数据
+    const modelPerformance = {
+        bilstm: {
+            accuracy: "92.5%",
+            recall: "88.3%",
+            f1: "90.2%",
+            chart: "BiLSTM 模型性能图表"
+        },
+        bilstma: {
+            accuracy: "95.8%",
+            recall: "94.2%",
+            f1: "95.0%",
+            chart: "BiLSTM+Multi_ATTENTION 模型性能图表"
+        },
+        bilstmb: {
+            accuracy: "90.1%",
+            recall: "87.6%",
+            f1: "88.8%",
+            chart: "BiLSTM+BERT+Multi_ATTENTION 模型性能图表"
+        }
+    };
 
     // 定义一个函数来更新时间
     function updateDate(newDate) {
@@ -153,6 +181,50 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 10);
     });
 
+    //机器人提示词
+    const now_ = new Date();
+    const timeString_ = `${now_.getHours()}:${now_.getMinutes().toString().padStart(2, '0')}`;
+
+    // 点击示例按钮
+    // 示例情感分析数据
+    const sampleSentences = [
+        "这家民宿的环境非常好，服务也很贴心，强烈推荐！",
+        "房间有点小，价格也不便宜，不太满意。",
+        "真的照骗骗骗。",
+        "位置很好，交通方便，房东人很好，推荐",
+        "图片与房间不符合。",
+        "很方便，距离游乐园北门很静，到北门不开，所以很安静。到动物园和游乐园其他门也很方便，网约车都很方便。房间相当宽敞，干净，封闭小区，也很安全。"
+    ];
+    exampleButton.addEventListener('click', () => {
+        messageInput.value = sampleSentences[Math.floor(Math.random() * sampleSentences.length)];
+    });
+
+    // 添加机器人回复
+    const botMessageElement = document.createElement('div');
+    botMessageElement.className = 'message bot';
+    botMessageElement.innerHTML = `
+        <img src="../static/Robot.png" alt="机器人头像" class="message-avatar">
+        <div class="message-content">
+            <div class="message-text">您好！请在下方输入您想分析的评论或文本，我将为您分析情感倾向。</div>
+            <div class="message-time">${timeString_}</div>
+        </div>
+    `;
+
+    chatMessages.appendChild(botMessageElement);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    const botMessageElement1 = document.createElement('div');
+    botMessageElement1.className = 'message bot';
+    botMessageElement1.innerHTML = `
+        <img src="../static/Robot.png" alt="机器人头像" class="message-avatar">
+        <div class="message-content">
+            <div class="message-text">欢迎使用情感分析助手！您可以点击"示例"按钮查看示例文本，或直接输入您的评论进行分析。。</div>
+            <div class="message-time">${timeString_}</div>
+        </div>
+    `;
+    chatMessages.appendChild(botMessageElement1);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
 
     // 菜单点击事件
     menuItems.forEach(item => {
@@ -191,14 +263,15 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     sendButton.addEventListener('click', sendMessage);
-            messageInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                }
-            });
 
-            // 模拟发送消息
+    messageInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // 模拟发送消息
     function sendMessage() {
         const messageText = messageInput.value.trim();
         if (messageText) {
@@ -225,6 +298,35 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    // 更新分词展示
+    function updateWordSegmentation(words) {
+        wordSegmentationContent.innerHTML = '';
+        words.forEach(word => {
+            if (word) {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.textContent = word;
+                wordSegmentationContent.appendChild(wordItem);
+            }
+        });
+    }
+
+    // 更新模型信息
+    function updateModelInfo(model) {
+        const performance = modelPerformance[model];
+        accuracyValue.textContent = performance.accuracy;
+        recallValue.textContent = performance.recall;
+        f1Value.textContent = performance.f1;
+        modelChart.textContent = performance.chart;
+    }
+
+    modelSelect.addEventListener('change', () => {
+            updateModelInfo(modelSelect.value);
+        });
+
+    // 初始化
+    updateModelInfo(modelSelect.value);
+
     // 模拟后端处理并回复
     function simulateBackendResponse(userMessage) {
         fetch('/analyze_sentiment', {
@@ -232,7 +334,7 @@ document.addEventListener('DOMContentLoaded', function() {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ comment: userMessage })
+            body: JSON.stringify({ comment: userMessage, model: modelSelect.value })
         })
         .then(response => response.json())
         .then(data => {
@@ -255,6 +357,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             chatMessages.appendChild(botMessageElement);
             chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            updateWordSegmentation(data.words)
 
         })
         .catch(error => {

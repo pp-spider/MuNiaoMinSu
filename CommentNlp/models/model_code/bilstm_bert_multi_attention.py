@@ -46,8 +46,8 @@ class BiLSTMClassifier_Bert_Multi_Attention(nn.Module):
     def __init__(self, input_dim, hidden_dim, output_dim, num_layers, num_heads=2):
         super(BiLSTMClassifier_Bert_Multi_Attention, self).__init__()
         self.name = 'BILSTM_BERT_MULTI_ATTENTION'
-        self.tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
-        self.bert = BertModel.from_pretrained('bert-base-uncased')
+        self.tokenizer = BertTokenizer.from_pretrained(r'F:\mu-niao-min-su\CommentNlp\bert-base-chinese')
+        self.bert = BertModel.from_pretrained(r'F:\mu-niao-min-su\CommentNlp\bert-base-chinese')
         self.bert_output_dim = self.bert.config.hidden_size
         self.bilstm = nn.LSTM(input_dim, hidden_dim, num_layers, batch_first=True, bidirectional=True)
         self.attention = MultiHeadSelfAttention(hidden_dim * 2 + self.bert_output_dim, num_heads)
@@ -73,7 +73,7 @@ class BiLSTMClassifier_Bert_Multi_Attention(nn.Module):
         # 对输入文本进行预处理，生成input_ids和attention_mask
         encoding = self.tokenizer(
             texts,
-            padding=True,
+            padding="max_length",
             truncation=True,
             return_tensors='pt',
             max_length=64
