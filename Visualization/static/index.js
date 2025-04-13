@@ -10,34 +10,103 @@ document.addEventListener('DOMContentLoaded', function() {
     const exampleButton = document.getElementById('example-button');
     const modelSelect = document.getElementById('model-select');
     const wordSegmentationContent = document.getElementById('word-segmentation-content');
-    const accuracyValue = document.getElementById('accuracy-value');
-    const recallValue = document.getElementById('recall-value');
-    const f1Value = document.getElementById('f1-value');
     const modelChart = document.getElementById('model-chart');
+    const accuracy_value = document.getElementById('accuracy-value');
+    const acu_value = document.getElementById('acu-value');
+    const f1_value = document.getElementById('f1-value');
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    const closeModal = document.getElementById('closeModal');
     // const dashboard = document.getElementById('dashboard');
     // const loadingOverlay = document.getElementById('loadingOverlay');
 
+    //模型图片放大功能
+    // 为每个图片项添加点击事件
+    galleryItems.forEach(item => {
+        item.addEventListener('click', function() {
+            // 获取大图的URL
+            const imgSrc = this.getAttribute('data-src');
+
+            // 设置模态框中的图片
+            modalImg.src = imgSrc;
+
+            // 显示模态框
+            modal.style.display = 'flex';
+        });
+    });
+
+    // 关闭模态框
+    closeModal.addEventListener('click', function() {
+        modal.style.display = 'none';
+    });
+
+    // 点击模态框外部区域也关闭模态框
+    window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+
+    // 按ESC键关闭模态框
+    window.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.style.display === 'flex') {
+            modal.style.display = 'none';
+        }
+    });
+
     // 模型性能数据
-    const modelPerformance = {
+    let modelPerformance = {
         bilstm: {
-            accuracy: "92.5%",
-            recall: "88.3%",
-            f1: "90.2%",
-            chart: "BiLSTM 模型性能图表"
+            accuracy: 0.00,
+            acu: 0.00,
+            f1: 0.00
         },
         bilstma: {
-            accuracy: "95.8%",
-            recall: "94.2%",
-            f1: "95.0%",
-            chart: "BiLSTM+Multi_ATTENTION 模型性能图表"
+            accuracy: 0.00,
+            acu: 0.00,
+            f1: 0.00
         },
         bilstmb: {
-            accuracy: "90.1%",
-            recall: "87.6%",
-            f1: "88.8%",
-            chart: "BiLSTM+BERT+Multi_ATTENTION 模型性能图表"
+            accuracy: 0.00,
+            acu: 0.00,
+            f1: 0.00
         }
     };
+
+    fetch('/models/results')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok ' + response.statusText);
+        }
+        return response.json(); // 假设返回的是JSON格式
+    })
+    .then(data => {
+        console.log(data);
+        data.forEach(ele => {
+            if (ele.model_name === "BILSTM"){
+                modelPerformance.bilstm.accuracy = ele.test_accuracy;
+                modelPerformance.bilstm.acu = ele.test_auroc;
+                modelPerformance.bilstm.f1 = ele.test_f1;
+            }
+            if (ele.model_name === "BILSTM_BERT_MULTI_ATTENTION"){
+                modelPerformance.bilstmb.accuracy = ele.test_accuracy;
+                modelPerformance.bilstmb.acu = ele.test_auroc;
+                modelPerformance.bilstmb.f1 = ele.test_f1;
+            }
+            if (ele.model_name === "BILSTM_MULTI_ATTENTION"){
+                modelPerformance.bilstma.accuracy = ele.test_accuracy;
+                modelPerformance.bilstma.acu = ele.test_auroc;
+                modelPerformance.bilstma.f1 = ele.test_f1;
+            }
+        });
+        // 初始化
+        updateModelInfo(modelSelect.value);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+
 
     // 定义一个函数来更新时间
     function updateDate(newDate) {
@@ -314,18 +383,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // 更新模型信息
     function updateModelInfo(model) {
         const performance = modelPerformance[model];
-        accuracyValue.textContent = performance.accuracy;
-        recallValue.textContent = performance.recall;
-        f1Value.textContent = performance.f1;
-        modelChart.textContent = performance.chart;
+        accuracy_value.textContent = performance.accuracy.toFixed(2)+"%";
+        acu_value.textContent = performance.acu.toFixed(3);
+        f1_value.textContent = performance.f1.toFixed(3);
     }
 
     modelSelect.addEventListener('change', () => {
             updateModelInfo(modelSelect.value);
         });
 
-    // 初始化
-    updateModelInfo(modelSelect.value);
 
     // 模拟后端处理并回复
     function simulateBackendResponse(userMessage) {

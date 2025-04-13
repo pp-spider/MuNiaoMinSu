@@ -228,23 +228,53 @@
                     <div class="panel-content">
                         <div class="model-stats">
                             <div class="stat-card">
-                                <div class="stat-value" id="accuracy-value">92.5%</div>
+                                <div class="stat-value" id="accuracy-value">---</div>
                                 <div class="stat-label">准确率</div>
                             </div>
                             <div class="stat-card">
-                                <div class="stat-value" id="recall-value">88.3%</div>
-                                <div class="stat-label">召回率</div>
+                                <div class="stat-value" id="acu-value">---</div>
+                                <div class="stat-label">AUC值</div>
                             </div>
                             <div class="stat-card">
-                                <div class="stat-value" id="f1-value">90.2%</div>
+                                <div class="stat-value" id="f1-value">---</div>
                                 <div class="stat-label">F1 分数</div>
                             </div>
                         </div>
                         <div class="chart-container" id="model-chart">
-                            模型性能对比图表将在这里显示
+                            <div class="image-gallery">
+                                <div class="gallery">
+                                    <div class="gallery-item" data-src="../static/train_c.png">
+                                        <img src="../static/train_c.png" alt="train-acc">
+                                        <div class="caption">train-acc</div>
+                                    </div>
+
+                                    <div class="gallery-item" data-src="../static/test_c.png">
+                                        <img src="../static/test_c.png" alt="test-acc">
+                                        <div class="caption">test-acc</div>
+                                    </div>
+
+                                    <div class="gallery-item" data-src="../static/train_l.png">
+                                        <img src="../static/train_l.png" alt="train-loss">
+                                        <div class="caption">train-loss</div>
+                                    </div>
+
+                                    <div class="gallery-item" data-src="../static/test_acu.png">
+                                        <img src="../static/test_acu.png" alt="test-acu">
+                                        <div class="caption">test-acu</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <div class="modal" id="imageModal">
+                    <span class="close-btn" id="closeModal">&times;</span>
+                    <div class="modal-content">
+                        <img id="modalImage" src="" alt="放大图片">
+                    </div>
+                </div>
+
             </div>
 
         </div>

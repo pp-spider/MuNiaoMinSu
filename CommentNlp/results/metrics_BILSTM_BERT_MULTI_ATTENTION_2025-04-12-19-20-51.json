@@ -1,0 +1,18 @@
+{
+    "model_name": "BILSTM_BERT_MULTI_ATTENTION",
+    "test_accuracy": 91.90705128205128,
+    "test_precision": 0.9439395528573257,
+    "test_recall": 0.9549346352234865,
+    "test_f1": 0.9488131419206277,
+    "test_auroc": 0.961537866001889,
+    "confusion_matrix": [
+        [
+            206,
+            56
+        ],
+        [
+            45,
+            941
+        ]
+    ]
+}

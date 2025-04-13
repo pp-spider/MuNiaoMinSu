@@ -1,3 +1,6 @@
+import json
+import os
+
 from flask import Flask, render_template, jsonify, request, Response, send_file
 from Visualization.core.data_pro import *
 from pyecharts.charts import Bar, Line, Pie, Map
@@ -146,6 +149,17 @@ def sentiment():
 def generate(label):
     img_io = get_word_cloud(int(label))
     return send_file(img_io, mimetype='image/png')
+
+
+@app.route('/models/results')
+def mdoels_res():
+    jsons = [i for i in os.listdir('../CommentNlp/results') if 'json' in i]
+    result_json = []
+    for i in jsons:
+        with open(f'../CommentNlp/results/{i}', 'r', encoding='utf-8')as f:
+            json_obj = json.loads(f.read())
+            result_json.append(json_obj)
+    return json.dumps(result_json, ensure_ascii=False)
 
 
 if __name__ == '__main__':

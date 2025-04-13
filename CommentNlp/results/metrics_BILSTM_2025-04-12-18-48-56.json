@@ -1,0 +1,18 @@
+{
+    "model_name": "BILSTM",
+    "test_accuracy": 91.26602564102564,
+    "test_precision": 0.9339187939961752,
+    "test_recall": 0.9576617693289732,
+    "test_f1": 0.9448008460876269,
+    "test_auroc": 0.9616423826703621,
+    "confusion_matrix": [
+        [
+            195,
+            67
+        ],
+        [
+            42,
+            944
+        ]
+    ]
+}
