@@ -2,16 +2,17 @@ import time
 import re
 import requests
 import random
-from CodeVaild import Vaild
+from LoginWeb.CodeVaild import Vaild
 import numpy as np
 import cv2
 from lxml import etree
 import json
-from ToMysql import Mslq
+from LoginWeb.ToMysql import Mslq
 import threading
 from datetime import datetime
 from threading import Lock
 from LoginWeb.add_province import get_pro_city
+from LoginWeb.add_province import provinces
 
 mutex = Lock()
 
@@ -455,6 +456,89 @@ def comment_supplement():
         print(f'{i} 更新成功')
     cur.close()
     conn.cursor()
+
+
+def start_page_(citys, full=None):
+    # 城市的
+    if not full:
+        sql_citys = 'SELECT cname FROM homestay_new GROUP BY cname'
+        search_conn = msql.connect()
+        exisit_citys = msql.search(search_conn, sql_citys)
+        list_exisit_citys = []
+        for i in exisit_citys:
+            list_exisit_citys.append(i[0])
+        final_list = [i for i in citys if i not in list_exisit_citys]
+    else:
+        final_list = citys
+    final_list = citys
+
+    conn = msql.connect()
+
+    sql = "INSERT INTO house (hid,province,city,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment, created) VALUES" \
+          " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+    for j in final_list:
+        totalpage = getTotalPage(j)
+        for k in range(totalpage):
+            data_ids, data_titles = CityRoomList(j, k + 1)
+            datas = []
+            print(
+                f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is crwaling,\tDetailList: {len(data_ids)}")
+            for i in range(len(data_ids)):
+                data = RoomDetailData(j, data_ids[i], data_titles[i])
+                data.append(formatted_date)
+                datas.append(data)
+                print(f"Data: {data_titles[i]} over,\tNum: {i + 1}")
+                # time.sleep(random.uniform(1, 3))
+                time.sleep(1)
+            if len(datas) == 300:
+                msql.write_manay(conn, datas, sql)
+                datas = []
+            if k + 1 == totalpage:
+                msql.write_manay(conn, datas, sql)
+            yield f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is over"
+            print(f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is over")
+
+
+def api_crawl(pros):
+    # 当前日期和时间
+    now = datetime.now()
+    # 格式化日期和时间
+    formatted_date = now.strftime("%Y-%m-%d")
+    code = VaildCode()
+    CheckLogin(code)
+    for i in pros:
+        print(i)
+        final_list = [i[1] for i in provinces[i]]
+
+        conn = msql.connect()
+
+        sql = "INSERT INTO house (hid,province,city,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment, created) VALUES" \
+              " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        for j in final_list:
+            totalpage = getTotalPage(j)
+            for k in range(totalpage):
+                data_ids, data_titles = CityRoomList(j, k + 1)
+                datas = []
+                print(
+                    f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is crwaling,\tDetailList: {len(data_ids)}")
+                for i in range(len(data_ids)):
+                    data = RoomDetailData(j, data_ids[i], data_titles[i])
+                    data.append(formatted_date)
+                    datas.append(data)
+                    print(f"Data: {data_titles[i]} over,\tNum: {i + 1}")
+                    yield f"Data: {data_titles[i]} over,\tNum: {i + 1}"
+                    # time.sleep(random.uniform(1, 3))
+                    time.sleep(1)
+                if len(datas) == 300:
+                    msql.write_manay(conn, datas, sql)
+                    datas = []
+                if k + 1 == totalpage:
+                    msql.write_manay(conn, datas, sql)
+                yield f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is over"
+                print(f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is over")
+
+
+
 
 
 if __name__ == '__main__':

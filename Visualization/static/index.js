@@ -18,8 +18,144 @@ document.addEventListener('DOMContentLoaded', function() {
     const modal = document.getElementById('imageModal');
     const modalImg = document.getElementById('modalImage');
     const closeModal = document.getElementById('closeModal');
+    const dataDisplayContent = document.getElementById('dataDisplayContent')
     // const dashboard = document.getElementById('dashboard');
     // const loadingOverlay = document.getElementById('loadingOverlay');
+
+    // 检查ECharts是否加载成功
+    if (typeof echarts === 'undefined') {
+        console.error('ECharts库加载失败，请检查文件路径');
+    } else {
+        console.log('ECharts库加载成功');
+    }
+
+    // 检查地图数据是否加载成功
+    if (typeof echarts.getMap('china') === 'undefined') {
+        console.error('中国地图数据加载失败，请检查china.js文件路径');
+    } else {
+        console.log('中国地图数据加载成功');
+    }
+
+    // 初始化ECharts
+    var myChart = echarts.init(document.getElementById('main'));
+
+    // 配置项
+    var option = {
+        title: {
+            text: '中国地图',
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'item',
+            formatter: '{b}'
+        },
+        visualMap: {
+            show: false
+        },
+        series: [
+            {
+                name: '省份',
+                type: 'map',
+                map: 'china',
+                roam: true,
+                label: {
+                    show: true
+                },
+                itemStyle: {
+                    areaColor: '#b7ba6b',
+                    borderColor: '#ccc'
+                },
+                emphasis: {
+                    itemStyle: {
+                        areaColor: '#b2d235'
+                    }
+                }
+            }
+        ]
+    };
+
+    // 使用配置项渲染图表
+    myChart.setOption(option);
+
+    // 窗口大小变化时重新调整图表大小
+    window.addEventListener('resize', function() {
+        myChart.resize();
+    });
+
+    // 监听地图点击事件
+    myChart.on('click', function(params) {
+        if (params.componentType === 'series') {
+            document.getElementById('selectedProvince').value = params.name;
+        }
+    });
+
+    // 提交按钮点击事件
+    document.getElementById('submitBtn').addEventListener('click', function() {
+        var selectedProvince = document.getElementById('selectedProvince').value;
+        if (!selectedProvince) {
+            alert('请先选择一个省份');
+            return;
+        }
+
+        // 模拟AJAX请求，将省份名称发送到后端
+        // 这里使用fetch API，你可以根据实际需求替换为其他方式
+        fetch('/data/crawl',{
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                province: selectedProvince
+            })
+        })
+          .then(response => {
+            // 检查响应是否成功
+            if (!response.ok) {
+              throw new Error('Network response was not ok');
+            }
+            // 读取响应流
+            return response.body;
+          })
+          .then(body => {
+            // 创建一个读取器
+            const reader = body.getReader();
+            // 读取数据
+            return new ReadableStream({
+              start(controller) {
+                function read() {
+                  reader.read().then(({ done, value }) => {
+                    if (done) {
+                      controller.close();
+                      return;
+                    }
+                    // 将读取到的数据推送到流中
+                    controller.enqueue(value);
+                    read();
+                  });
+                }
+                read();
+              }
+            }).getReader();
+          })
+          .then(reader => {
+            // 逐块读取数据
+            reader.read().then(function process({ done, value }) {
+              if (done) return;
+              const decodedData = new TextDecoder().decode(value);
+              const newDataElement = document.createElement('div');
+              newDataElement.className = 'data-item_';
+              newDataElement.textContent = decodedData;
+              newDataElement.classList.add('show');
+              const dataDisplayContent = document.getElementById('dataDisplayContent');
+              dataDisplayContent.appendChild(newDataElement);
+              return reader.read().then(process);
+            });
+          })
+          .catch(error => {
+            console.error('Error:', error);
+          });
+    });
+
 
     //模型图片放大功能
     // 为每个图片项添加点击事件
@@ -106,7 +242,6 @@ document.addEventListener('DOMContentLoaded', function() {
     .catch(error => {
         console.error('Error:', error);
     });
-
 
     // 定义一个函数来更新时间
     function updateDate(newDate) {

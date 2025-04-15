@@ -170,7 +170,8 @@ def get_word_cloud(label):
                    icon_name=f'fas fa-{picture_lable[str(label)]}',
                    icon_dir=fr'F:\mu-niao-min-su\Visualization\icon-temp\{label}.png',
                    output_name=fr'F:\mu-niao-min-su\Visualization\temp\{label}.png',
-                   collocations=False
+                   collocations=False,
+                   size=360
                    )
     # 从临时文件读取图像数据到内存
     with open(fr'F:\mu-niao-min-su\Visualization\temp\{label}.png', "rb") as f:

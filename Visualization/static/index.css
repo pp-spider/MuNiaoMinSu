@@ -497,3 +497,143 @@ body {
     font-size: 30px;
     cursor: pointer;
 }
+
+/*数据采集*/
+#main {
+    width: 600px;
+    height: 600px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+/*.form-group {*/
+/*    margin: 20px 0;*/
+/*}*/
+
+.form-group {
+    margin: 20px 0;
+    width: 600px;
+    height: 50px;
+    display: flex;
+    position: absolute;
+    top: 600px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+}
+
+.form-group input {
+    flex: 1;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 10px 15px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+.form-group button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.form-group button:hover {
+    background-color: #0069d9;
+}
+
+/* 数据显示框样式 */
+.data-display {
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    width: 900px;
+    height: 860px;
+    margin-top: 20px;
+    position: absolute;
+    left: 700px;
+    top: 70px;
+    background-color: #f5f7fa;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.data-display-header {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    background-color: #4CAF50;
+    color: white;
+    border-bottom: 1px solid #d0d0d0;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.data-display-header h2 {
+    font-size: 18px;
+    color: #2c3e50;
+}
+
+.data-display-content {
+    max-height: 750px;
+    overflow-y: auto;
+    font-family: monospace;
+    white-space: pre-wrap;
+    color: #333;
+    margin-top: 20px;
+    padding: 10px;
+}
+
+/* 更新 .form-group 的样式 */
+.form-group {
+    margin: 20px 0;
+    width: 600px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+}
+
+.data-item_ {
+    margin-bottom: 10px;
+    padding: 20px;
+    border: 2px solid #4CAF50;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-size: 16px;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.data-item_.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.data-item_:last-child {
+    margin-bottom: 0;
+}
+
+.data-item_:hover {
+    background-color: #f0f0f0;
+    transform: translateY(-2px);
+    cursor: pointer;
+}
+

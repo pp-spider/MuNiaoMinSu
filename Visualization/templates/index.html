@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../static/index.css">
     <link rel="shortcut icon" href="../static/OIP-C.jpg" type="image/x-icon">
     <script src="../static/echarts.min.js"></script>
+    <script src="../static/maps/china.js"></script>
 </head>
 <body>
     <!-- 加载动画 -->
@@ -25,13 +26,13 @@
                 <i>📊</i>
                 <span>数据概览</span>
             </div>
-            <div class="menu-item" data-view="word_cloud">
-                <i>💬</i>
-                <span>词云情感</span>
-            </div>
             <div class="menu-item" data-view="sentiment">
                 <i>🤖</i>
                 <span>评论情感分析</span>
+            </div>
+            <div class="menu-item" data-view="datacrawl">
+                <i>🧾</i>
+                <span>数据采集</span>
             </div>
         </div>
     </aside>
@@ -165,6 +166,44 @@
                     </div>
                 </div>
             </div>
+
+            <!-- 卡片5: 词云展示 -->
+            <div class="card" id="words_card">
+                <div class="card-header">
+                    <h2 class="card-title">词云展示</h2>
+                </div>
+                <div class="card-content">
+                    <div class="data-summary">
+                        <div class="data-item neutral">
+                            <div class="data-value">---</div>
+                            <div class="data-label">总评论数</div>
+                        </div>
+                        <div class="data-item positive">
+                            <div class="data-value">---</div>
+                            <div class="data-label">正面评价</div>
+                        </div>
+                        <div class="data-item negative">
+                            <div class="data-value">---</div>
+                            <div class="data-label">负面评价</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">---</div>
+                            <div class="data-label">评论率</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div>
+                            <img src="/generate/1" alt="词云图" style="width: auto; height: auto">
+                            <p style="text-align: center; font-size: 14px;">积极词云图</p>
+                        </div>
+                        <div>
+                            <img src="/generate/0" alt="词云图" style="width: auto; height: auto">
+                            <p style="text-align: center; font-size: 14px;">消极词云图</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
 
@@ -280,49 +319,70 @@
         </div>
     </main>
 
-
-    <main class="main-content" id="word_cloud" style="display: none">
+    <main class="main-content" id="datacrawl" style="display: none">
         <div class="header">
-            <h1>情感词云</h1>
+            <h1>数据采集</h1>
             <div class="date-range">
                 <span>数据更新时间: 2023-06-15</span>
             </div>
         </div>
 
-        <div class="dashboard" id="word_cloud_dashboard">
-            <div class="card" id="good_word">
-                <div class="card-header">
-                    <h2 class="card-title">Positive词云</h2>
-                </div>
-                <div class="card-content">
-                    <div class="chart-container">
-                        <img src="/generate/1" alt="词云图" style="width: auto; height: auto">
-                    </div>
-                </div>
-            </div>
-            <div class="card" id="bad_word">
-                <div class="card-header">
-                    <h2 class="card-title">Negative词云</h2>
-                </div>
-                <div class="card-content">
-                    <div class="chart-container">
-                        <img src="/generate/0" alt="词云图" style="width: auto; height: auto">
-                    </div>
-                </div>
-            </div>
-            <div class="card" id="total_word">
-                <div class="card-header">
-                    <h2 class="card-title">总词云</h2>
-                </div>
-                <div class="card-content">
-                    <div class="chart-container">
-                        <img src="/generate/2" alt="词云图" style="width: auto; height: auto">
-                    </div>
-                </div>
+        <div class="dashboard" id="data_crawl_dashboard">
+            <div id="main"></div>
+            <div class="form-group">
+                <input type="text" id="selectedProvince" readonly placeholder="请点击地图选择省份" style="width: 300px; padding: 10px; font-size: 16px;">
+                <button id="submitBtn">
+                    <span>提交</span>
+                </button>
+                <button id="stopitBtn">
+                    <span>停止</span>
+                </button>
             </div>
         </div>
+
+        <div class="data-display" id="dataDisplay">
+            <div class="data-display-header">
+                <h2>实时数据</h2>
+            </div>
+            <div class="data-display-content" id="dataDisplayContent">
+                <!-- 数据将在这里显示 -->
+            </div>
+        </div>
+
     </main>
 
+
+<!--    <main class="main-content" id="word_cloud" style="display: none">-->
+<!--        <div class="header">-->
+<!--            <h1>情感词云</h1>-->
+<!--            <div class="date-range">-->
+<!--                <span>数据更新时间: 2023-06-15</span>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="dashboard" id="word_cloud_dashboard">-->
+<!--            <div class="card" id="good_word">-->
+<!--                <div class="card-header">-->
+<!--                    <h2 class="card-title">Positive词云</h2>-->
+<!--                </div>-->
+<!--                <div class="card-content">-->
+<!--                    <div class="chart-container">-->
+<!--                        <img src="/generate/1" alt="词云图" style="width: 360px; height: auto">-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--            <div class="card" id="bad_word">-->
+<!--                <div class="card-header">-->
+<!--                    <h2 class="card-title">Negative词云</h2>-->
+<!--                </div>-->
+<!--                <div class="card-content">-->
+<!--                    <div class="chart-container">-->
+<!--                        <img src="/generate/0" alt="词云图" style="width: 360px; height: auto">-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </main>-->
     <script src="../static/index.js"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
 import json
 import os
-
-from flask import Flask, render_template, jsonify, request, Response, send_file
+from crawler import run_crawler
+from flask import Flask, render_template, jsonify, request, Response, send_file, stream_with_context
 from Visualization.core.data_pro import *
 from pyecharts.charts import Bar, Line, Pie, Map
-import io
+from LoginWeb.main import api_crawl
+
 
 labels, comment_rate = get_sentiment_data_()
 
@@ -156,10 +157,18 @@ def mdoels_res():
     jsons = [i for i in os.listdir('../CommentNlp/results') if 'json' in i]
     result_json = []
     for i in jsons:
-        with open(f'../CommentNlp/results/{i}', 'r', encoding='utf-8')as f:
+        with open(f'../CommentNlp/results/{i}', 'r', encoding='utf-8') as f:
             json_obj = json.loads(f.read())
             result_json.append(json_obj)
     return json.dumps(result_json, ensure_ascii=False)
+
+
+@app.route('/data/crawl', methods=["POST"])   # methods=["POST"]
+def crawl():
+    data = request.json
+    province = data.get("province", "")
+    print(province)
+    return Response(stream_with_context(api_crawl([province])), mimetype='text/event-stream')
 
 
 if __name__ == '__main__':
