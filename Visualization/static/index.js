@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const modalImg = document.getElementById('modalImage');
     const closeModal = document.getElementById('closeModal');
     const dataDisplayContent = document.getElementById('dataDisplayContent')
+    const stopitBtn = document.getElementById('stopitBtn')
     // const dashboard = document.getElementById('dashboard');
     // const loadingOverlay = document.getElementById('loadingOverlay');
 
@@ -99,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // 模拟AJAX请求，将省份名称发送到后端
         // 这里使用fetch API，你可以根据实际需求替换为其他方式
-        fetch('/data/crawl',{
+        fetch('/data/crawl/start',{
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -156,6 +157,21 @@ document.addEventListener('DOMContentLoaded', function() {
           });
     });
 
+    stopitBtn.addEventListener('click', function() {
+        fetch('/data/crawl/stop')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok ' + response.statusText);
+            }
+            return response.text(); // 假设返回的是JSON格式
+        })
+        .then(data => {
+            console.log(data)
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    })
 
     //模型图片放大功能
     // 为每个图片项添加点击事件

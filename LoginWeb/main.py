@@ -14,6 +14,7 @@ from threading import Lock
 from LoginWeb.add_province import get_pro_city
 from LoginWeb.add_province import provinces
 
+crawl_flag = False
 mutex = Lock()
 
 session = requests.session()
@@ -82,6 +83,16 @@ xxx = int(len(list_city + list_city1) / 5)
 citys_split = [[0, xxx], [xxx, 2 * xxx], [2 * xxx, 3 * xxx], [3 * xxx, 4 * xxx], [4 * xxx, len(list_city + list_city1)]]
 
 msql = Mslq()
+
+
+def set_flag(f):
+    global crawl_flag
+    crawl_flag = f
+    print('set', crawl_flag)
+
+
+def get_flag():
+    return crawl_flag
 
 
 def CheckLogin(code):
@@ -350,7 +361,7 @@ def start_page(citys, full=None):
                 if len(datas) == 300:
                     msql.write_manay(conn, datas, sql)
                     datas = []
-                if k+1 == totalpage:
+                if k + 1 == totalpage:
                     msql.write_manay(conn, datas, sql)
 
                 print(f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is over")
@@ -500,14 +511,14 @@ def start_page_(citys, full=None):
 
 
 def api_crawl(pros):
+    set_flag(True)
     # 当前日期和时间
     now = datetime.now()
     # 格式化日期和时间
     formatted_date = now.strftime("%Y-%m-%d")
-    code = VaildCode()
-    CheckLogin(code)
     for i in pros:
-        print(i)
+        if not get_flag():
+            break
         final_list = [i[1] for i in provinces[i]]
 
         conn = msql.connect()
@@ -515,13 +526,20 @@ def api_crawl(pros):
         sql = "INSERT INTO house (hid,province,city,cname,name,position,url,price,good_ration,total_score,hygiene_score,attitude_score,picture_matching_score,facilities_score,type,house,rent,bed,bed_num,people_num,toilet_num,area,surrounding_facilities,bus_line,room_comments_num,room_master_info_url,room_master_info_name,room_master_comment_num,orders,installation,comment, created) VALUES" \
               " (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
         for j in final_list:
+            if not get_flag():
+                break
             totalpage = getTotalPage(j)
             for k in range(totalpage):
+                if not get_flag():
+                    break
                 data_ids, data_titles = CityRoomList(j, k + 1)
                 datas = []
                 print(
                     f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is crwaling,\tDetailList: {len(data_ids)}")
                 for i in range(len(data_ids)):
+                    print(crawl_flag, i)
+                    if not get_flag():
+                        break
                     data = RoomDetailData(j, data_ids[i], data_titles[i])
                     data.append(formatted_date)
                     datas.append(data)
@@ -538,7 +556,8 @@ def api_crawl(pros):
                 print(f"\nCity: {j},\tTotalPage: {totalpage},\tCurrentPage: {k + 1} is over")
 
 
-
+code = VaildCode()
+CheckLogin(code)
 
 
 if __name__ == '__main__':
@@ -553,7 +572,7 @@ if __name__ == '__main__':
 
     e_temp = []
     try:
-        start_bad_comments(list_city+list_city1)
+        start_bad_comments(list_city + list_city1)
         print(e_temp)
     except:
         print(e_temp)

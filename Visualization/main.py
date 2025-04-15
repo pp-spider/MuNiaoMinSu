@@ -1,10 +1,12 @@
 import json
 import os
+import time
+
 from crawler import run_crawler
 from flask import Flask, render_template, jsonify, request, Response, send_file, stream_with_context
 from Visualization.core.data_pro import *
 from pyecharts.charts import Bar, Line, Pie, Map
-from LoginWeb.main import api_crawl
+from LoginWeb.main import api_crawl, get_flag, set_flag
 
 
 labels, comment_rate = get_sentiment_data_()
@@ -163,12 +165,24 @@ def mdoels_res():
     return json.dumps(result_json, ensure_ascii=False)
 
 
-@app.route('/data/crawl', methods=["POST"])   # methods=["POST"]
-def crawl():
+
+
+
+@app.route('/data/crawl/start', methods=["POST"])   # methods=["POST"]
+def crawl_start():
+    if get_flag():  # 为True有正在运行的任务，设置为false值结束该任务，然后执行新的任务
+        set_flag(False)
+        time.sleep(2)
     data = request.json
     province = data.get("province", "")
     print(province)
     return Response(stream_with_context(api_crawl([province])), mimetype='text/event-stream')
+
+
+@app.route('/data/crawl/stop')   # methods=["POST"]
+def crawl_stop():
+    set_flag(False)
+    return "关闭成功"
 
 
 if __name__ == '__main__':
