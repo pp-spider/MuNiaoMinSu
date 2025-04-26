@@ -19,6 +19,7 @@ def index():
     return render_template('index.html')
 
 
+# 民宿数量、价格分析
 @app.route('/prices')
 def prices():
     resp = get_price_min_avg_max()
@@ -32,6 +33,7 @@ def prices():
     return return_dict
 
 
+#
 @app.route('/sentiments')
 def sentiments():
     # labels, comment_rate = get_sentiment_data()

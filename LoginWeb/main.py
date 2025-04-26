@@ -568,7 +568,7 @@ if __name__ == '__main__':
     code = VaildCode()
     CheckLogin(code)
     # comment_supplement()
-    # start_page(list_city + list_city1)
+    start_page(list_city + list_city1)
 
     e_temp = []
     try:

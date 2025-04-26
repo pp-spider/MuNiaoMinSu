@@ -17,8 +17,7 @@ class LeNet5(nn.Module):
         self.fc1 = nn.Linear(16 * 5 * 5, 120)
         # 第二个全连接层：输入维度是120，输出维度是84
         self.fc2 = nn.Linear(120, 84)
-        # 第三个全连接层：输入维度是84，输出维度是10，对应10个类别
-        self.fc3 = nn.Linear(84, 36)
+        self.fc3 = nn.Linear(84, 21)
 
     def forward(self, x):
         # 前向传播函数定义网络的数据流向
