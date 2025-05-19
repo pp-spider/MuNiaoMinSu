@@ -98,9 +98,9 @@ def get_flag():
 def CheckLogin(code):
     url = 'https://www.muniao.com/Login/CheckLogin'
     data = {
-        'Account': '17376372303',
+        'Account': '******',
         'ValidCode': code,
-        'Password': 'lg123456',
+        'Password': '******',
     }
     resp = session.post(url, data=data)
     try:
