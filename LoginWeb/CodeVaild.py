@@ -4,16 +4,17 @@ import os
 from torchvision import datasets, transforms
 import numpy as np
 from PIL import Image
-from 木鸟民宿.VaildatePicture.models.SelfNet import SelfNet
-from 木鸟民宿.VaildatePicture.models.LeNet import LeNet5
+from VaildatePicture.models.SelfNet import SelfNet
+from VaildatePicture.models.LeNet import LeNet5
 
 
 class Vaild:
     def __init__(self):
-        self.labels = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f', 'g',
-                       'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']
+        self.labels = ['2', '3', '4', '5', '6', '8', '9', 'a', 'b', 'd', 'e', 'f',
+                       'h', 'k', 'm', 'n', 'r', 't', 'w', 'x', 'y']
         self.model = LeNet5()
-        self.model.load_state_dict(torch.load(r'F:\pythonProject\木鸟民宿\VaildatePicture\models\model_state_dict\LeNet_89.46.pth'))
+        self.model.load_state_dict(
+            torch.load(r'F:\mu-niao-min-su\VaildatePicture\models\model_state_dict\LeNet_89.78_cuda.pth'))
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device)
 
@@ -79,11 +80,11 @@ class Vaild:
                     # 分割
                     w = int(ws[i] / 2)
                     cv2.rectangle(pic, (xs[i], ys[i]), (xs[i] + w, ys[i] + hs[i]), (0, 255, 0), 1)
-                    cv2.rectangle(pic, (xs[i]+w, ys[i]), (xs[i] + ws[i], ys[i] + hs[i]), (0, 255, 0), 1)
+                    cv2.rectangle(pic, (xs[i] + w, ys[i]), (xs[i] + ws[i], ys[i] + hs[i]), (0, 255, 0), 1)
                     newImage1 = cv2.resize(imgMedianFilter[ys[i]:ys[i] + hs[i], xs[i]:xs[i] + w + 1], (32, 32))
                     newImage2 = cv2.resize(imgMedianFilter[ys[i]:ys[i] + hs[i], xs[i] + w + 1:xs[i] + ws[i]], (32, 32))
                     image_split.append((xs[i], ys[i], newImage1))
-                    image_split.append((xs[i]+w, ys[i], newImage2))
+                    image_split.append((xs[i] + w, ys[i], newImage2))
                     count += 2
                 else:
                     cv2.rectangle(pic, (xs[i], ys[i]), (xs[i] + ws[i], ys[i] + hs[i]), (0, 255, 0), 1)
@@ -95,7 +96,6 @@ class Vaild:
                 newImage = cv2.resize(imgMedianFilter[ys[i]:ys[i] + hs[i], xs[i]:xs[i] + ws[i]], (32, 32))
                 image_split.append((xs[i], ys[i], newImage))
                 count += 1
-
 
         # 绘制矩形
         # for contour in contours:
@@ -140,4 +140,3 @@ if __name__ == '__main__':
         print(i + ": " + ''.join(resp))
         cv2.imshow('test', ori)
         cv2.waitKey(0)
-

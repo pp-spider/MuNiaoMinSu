@@ -3,10 +3,24 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 
+# 设置 Matplotlib 全局字体为支持中文的字体
+plt.rcParams['font.sans-serif'] = ['SimHei']  # 使用黑体
+plt.rcParams['axes.unicode_minus'] = False  # 正确显示负号
+
 
 def Process(name):
     path = os.path.join('./data/OriginData', name)
     pic = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+
+    # 展示原图
+    plt.figure(figsize=(12, 6))
+    plt.subplot(151), plt.title('原图'), plt.axis('off')
+    plt.imshow(pic, vmin=0, vmax=255)
+
+    # 展示灰度图
+    plt.subplot(152), plt.title('灰度图'), plt.axis('off')
+    plt.imshow(pic, 'gray', vmin=0, vmax=255)
+
     # 设置全局阈值
     threshold_value = 180
     # 应用全局阈值进行二值化
@@ -78,7 +92,19 @@ def Process(name):
 
 
 
-    # 绘制矩形
+
+    # 展示二值化
+    plt.subplot(153), plt.title('二值化图'), plt.axis('off')
+    plt.imshow(binary_image, 'gray', vmin=0, vmax=255)
+
+    # 展示中值滤波
+    plt.subplot(154), plt.title('中值滤波图'), plt.axis('off')
+    plt.imshow(imgMedianFilter, 'gray', vmin=0, vmax=255)
+
+    # 展示分割图片
+    plt.subplot(155), plt.title('边缘检测图'), plt.axis('off')
+    plt.imshow(pic, 'gray', vmin=0, vmax=255)
+    # # 绘制矩形
     # count = 0
     # for contour in contours:
     #     area = cv2.contourArea(contour)
@@ -89,24 +115,16 @@ def Process(name):
     #     print(x, y, w, h)
     #     # 在原图上绘制矩形
     #     cv2.rectangle(pic, (x, y), (x + w, y + h), (0, 255, 0), 1)
-    #     # newImage = cv2.resize(imgMedianFilter[y:y + h, x:x + w], (30, 30))
+    #     newImage = cv2.resize(imgMedianFilter[y:y + h, x:x + w], (30, 30))
     #     # cv2.imwrite(f"./data/CutData/{name}{count}.png", newImage)
     #     count += 1
-
-    # plt.figure(figsize=(12, 6))
-    # plt.subplot(141), plt.title('Original Image'), plt.axis('off')
-    # plt.imshow(pic, 'gray', vmin=0, vmax=255)
-    #
-    # plt.subplot(142), plt.title('Binary Image'), plt.axis('off')
-    # plt.imshow(binary_image, 'gray', vmin=0, vmax=255)
-    #
-    # plt.subplot(143), plt.title('imgMedianFilter Image'), plt.axis('off')
-    # plt.imshow(imgMedianFilter, 'gray', vmin=0, vmax=255)
 
     # plt.subplot(144), plt.title('Eroded Image'), plt.axis('off')
     # plt.imshow(eroded_image, 'gray', vmin=0, vmax=255)
 
-    # plt.show()
+    # 保存为 PNG 格式
+    plt.savefig('./图片预处理流程图.png', format='png', bbox_inches='tight', dpi=300)
+    plt.show()
 
 
 
@@ -115,3 +133,4 @@ if __name__ == '__main__':
     for i in images:
         Process(i)
         print(f"图片{i}切割完成...")
+        break

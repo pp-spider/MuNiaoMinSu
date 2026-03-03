@@ -2,7 +2,26 @@
 <module type="PYTHON_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$" />
-    <orderEntry type="jdk" jdkName="Python 3.12 (FlaskNcobase)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.10 (python3.10) (4)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="library" name="echarts" level="application" />
+  </component>
+  <component name="PyNamespacePackagesService">
+    <option name="namespacePackageFolders">
+      <list>
+        <option value="$MODULE_DIR$/VaildatePicture" />
+        <option value="$MODULE_DIR$/LoginWeb" />
+        <option value="$MODULE_DIR$/CommentNlp/utils" />
+        <option value="$MODULE_DIR$/CommentNlp" />
+        <option value="$MODULE_DIR$/Visualization" />
+      </list>
+    </option>
+  </component>
+  <component name="TemplatesService">
+    <option name="TEMPLATE_FOLDERS">
+      <list>
+        <option value="$MODULE_DIR$/Visualization/templates" />
+      </list>
+    </option>
   </component>
 </module>
